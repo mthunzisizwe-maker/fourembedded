@@ -1,0 +1,4 @@
+project_id = "four-embedded-referrals"
+
+[functions.create-recruiter]
+verify_jwt = false
