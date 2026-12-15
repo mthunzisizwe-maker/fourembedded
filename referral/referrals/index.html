@@ -5,14 +5,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FOUR — EMBEDDED Referral Portal</title>
+
 <link rel="stylesheet" href="style.css">
+
+<!-- Supabase library -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- FOUR public Supabase configuration -->
+<script src="../../config.js"></script>
 
 </head>
 <body>
 
 <div style="padding:10px 16px;background:#111827;color:#fff;font:13px Arial,sans-serif">
-<a href="../" style="color:#d5b879;text-decoration:none;font-weight:700">← FOUR — EMBEDDED main website</a>
+<a href="../../" style="color:#d5b879;text-decoration:none;font-weight:700">← FOUR — EMBEDDED main website</a>
 </div>
 
 <header>
@@ -30,7 +36,7 @@
 <form id="loginForm">
 <label>Email<input id="email" type="email" autocomplete="username" required></label>
 <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
-<button>Sign in</button>
+<button type="submit">Sign in</button>
 <p id="loginMsg" class="message"></p>
 </form>
 
@@ -85,8 +91,8 @@
 
 <div class="copyrow">
 <input id="myLink" readonly aria-label="Your referral link">
-<button id="copy">Copy link</button>
-<button class="outline" id="share">Share</button>
+<button id="copy" type="button">Copy link</button>
+<button class="outline" id="share" type="button">Share</button>
 </div>
 
 <p id="copyMsg" class="message"></p>
@@ -148,7 +154,7 @@
 <textarea id="promoText" rows="7" readonly style="width:100%;padding:13px;background:#0c0e10;border:1px solid #3b4247;color:var(--txt);font:14px/1.6 Arial;border-radius:3px"></textarea>
 
 <div class="top-actions" style="margin-top:10px">
-<button id="copyPromo">Copy invitation message</button>
+<button id="copyPromo" type="button">Copy invitation message</button>
 <a id="waShare" class="button outline" target="_blank" rel="noopener">Send on WhatsApp</a>
 </div>
 
@@ -230,7 +236,7 @@
 <label>Email<input id="newEmail" type="email" required></label>
 <label>Temporary password (minimum 10 characters)<input id="newPassword" type="password" minlength="10" required></label>
 <label>Commission rate<input value="40% per paid sale" disabled></label>
-<button>Create recruiter</button>
+<button type="submit">Create recruiter</button>
 </form>
 <p id="createMsg" class="message"></p>
 </div>
@@ -289,7 +295,7 @@
 </table>
 </div>
 
-<button class="outline" id="csv" style="margin-top:12px">Export customers CSV</button>
+<button class="outline" id="csv" type="button" style="margin-top:12px">Export customers CSV</button>
 </div>
 
 <!-- RECORD PENDING SALE -->
@@ -365,6 +371,8 @@
 <span>REFERRAL PARTNER PORTAL</span>
 </footer>
 
+<!-- Portal application code -->
 <script src="app.js"></script>
+
 </body>
 </html>
