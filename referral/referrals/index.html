@@ -8,11 +8,10 @@
 
 <link rel="stylesheet" href="style.css">
 
-<!-- Supabase library -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<!-- FOUR public Supabase configuration -->
-<script src="../../config.js"></script>
+<!-- Load scripts in the correct order -->
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="../../config.js"></script>
+<script defer src="app.js"></script>
 
 </head>
 <body>
@@ -64,7 +63,7 @@
 </div>
 <div class="top-actions">
 <span id="accountBadge" class="pill">Account</span>
-<button class="outline" id="logout">Sign out</button>
+<button class="outline" id="logout" type="button">Sign out</button>
 </div>
 </div>
 
@@ -370,9 +369,6 @@
 © <span id="year"></span> FOUR — EMBEDDED
 <span>REFERRAL PARTNER PORTAL</span>
 </footer>
-
-<!-- Portal application code -->
-<script src="app.js"></script>
 
 </body>
 </html>
