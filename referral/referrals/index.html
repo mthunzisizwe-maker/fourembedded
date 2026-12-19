@@ -1,146 +1,297 @@
 
--- FOUR EMBEDDED ADMIN CONTROL CENTRE
--- Step 1: Payment and commission management
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FOUR — EMBEDDED Referral Portal</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="../../config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
 
-begin;
+<header class="header">
+  <div class="brand">
+    <strong>FOUR</strong>
+    <span>— EMBEDDED</span>
+  </div>
+  <div class="header-right">
+    <span id="accountBadge">MEMBER</span>
+    <button id="logout" class="outline" type="button">Logout</button>
+  </div>
+</header>
 
--- Add payment and commission tracking
-alter table public.purchases
-  add column if not exists payment_status text
-    not null default 'pending',
-  add column if not exists commission_status text
-    not null default 'unpaid',
-  add column if not exists payment_confirmed_at timestamptz,
-  add column if not exists commission_paid_at timestamptz,
-  add column if not exists commission_transfer_reference text,
-  add column if not exists updated_at timestamptz
-    not null default now();
+<main class="container">
 
--- Validate allowed statuses
-alter table public.purchases
-  drop constraint if exists purchases_payment_status_check;
+  <!-- LOGIN -->
+  <section id="login" class="panel">
+    <div class="section-heading">
+      <h1>FOUR — EMBEDDED</h1>
+      <p>Referral and account portal</p>
+    </div>
 
-alter table public.purchases
-  add constraint purchases_payment_status_check
-  check (payment_status in ('pending','paid','cancelled','refunded'));
+    <div class="grid">
+      <form id="loginForm" class="panel">
+        <h2>Sign in</h2>
+        <label>Email</label>
+        <input id="email" type="email" required placeholder="Your email">
+        <label>Password</label>
+        <input id="password" type="password" required placeholder="Your password">
+        <button type="submit">Sign in</button>
+        <div id="loginMsg" class="message"></div>
+      </form>
 
-alter table public.purchases
-  drop constraint if exists purchases_commission_status_check;
+      <form id="signupForm" class="panel">
+        <h2>Create customer account</h2>
+        <label>Full name</label>
+        <input id="signupName" required placeholder="Full name">
+        <label>Email</label>
+        <input id="signupEmail" type="email" required placeholder="Email address">
+        <label>Password</label>
+        <input id="signupPassword" type="password" minlength="6" required placeholder="Minimum 6 characters">
+        <button type="submit">Register</button>
+        <div id="signupMsg" class="message"></div>
+      </form>
+    </div>
+  </section>
 
-alter table public.purchases
-  add constraint purchases_commission_status_check
-  check (commission_status in ('unpaid','paid','void'));
+  <!-- APPLICATION -->
+  <section id="app" hidden>
 
--- Preserve existing recorded sales as paid
-update public.purchases
-set payment_status = 'paid',
-    payment_confirmed_at = coalesce(confirmed_at, created_at),
-    commission_status = 'unpaid'
-where payment_status = 'pending'
-  and confirmed_at is not null;
+    <div class="welcome panel">
+      <div>
+        <h1 id="welcome">Welcome</h1>
+        <p id="role">ACCOUNT</p>
+      </div>
+    </div>
 
--- Calculate commission only when payment is confirmed
-create or replace function public.manage_purchase_commission()
-returns trigger
-language plpgsql
-security definer
-set search_path = public, pg_temp
-as $$
-declare
-  rate numeric;
-begin
-  new.updated_at := now();
+    <!-- CUSTOMER -->
+    <section id="customer" hidden>
+      <div class="panel">
+        <h2>Customer dashboard</h2>
+        <p>Welcome to your FOUR — EMBEDDED account.</p>
+        <p>Email: <strong id="customerEmail"></strong></p>
+        <p id="customerJoined"></p>
+      </div>
+    </section>
 
-  if new.payment_status = 'paid' then
+    <!-- RECRUITER -->
+    <section id="recruiter" hidden>
 
-    select commission_value
-    into rate
-    from public.profiles
-    where id = new.recruiter_id
-      and role = 'recruiter';
+      <div class="panel">
+        <h2>Recruiter dashboard</h2>
+        <p>Invite clients using your personal referral link.</p>
+        <div id="recruiterStats" class="stats"></div>
+      </div>
 
-    new.commission_zar :=
-      round(new.amount_zar * coalesce(rate, 40) / 100, 2);
+      <div class="panel">
+        <h2>Your referral details</h2>
+        <label>Referral code</label>
+        <p id="myCode"></p>
 
-    if new.payment_confirmed_at is null then
-      new.payment_confirmed_at := now();
-    end if;
+        <label>Your referral link</label>
+        <input id="myLink" readonly>
 
-    if new.commission_status = 'void' then
-      new.commission_zar := 0;
-    end if;
+        <div class="button-row">
+          <button id="copy" type="button">Copy link</button>
+          <button id="share" type="button">Share on WhatsApp</button>
+        </div>
 
-  else
-    new.commission_zar := 0;
-    new.commission_status := 'void';
-    new.payment_confirmed_at := null;
-  end if;
+        <label>Invitation message</label>
+        <textarea id="promoText" rows="4"></textarea>
 
-  if new.commission_status = 'paid'
-     and new.commission_paid_at is null then
-    new.commission_paid_at := now();
-  end if;
+        <div class="button-row">
+          <button id="copyPromo" type="button">Copy invitation</button>
+          <a id="waShare" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+        <div id="copyMsg" class="message"></div>
+      </div>
 
-  return new;
-end;
-$$;
+      <div class="panel">
+        <h2>Your referred customers</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Joined</th>
+                <th>Paid sales</th>
+                <th>Commission</th>
+              </tr>
+            </thead>
+            <tbody id="myRows"></tbody>
+          </table>
+        </div>
+      </div>
 
-drop trigger if exists purchase_commission on public.purchases;
-drop trigger if exists purchase_commission_manage on public.purchases;
+      <div class="panel">
+        <h2>Commission and sales history</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Sale</th>
+                <th>Commission</th>
+                <th>Payment reference</th>
+                <th>Payment status</th>
+                <th>Commission status</th>
+              </tr>
+            </thead>
+            <tbody id="commissionRows"></tbody>
+          </table>
+        </div>
+        <div id="networkMsg" class="message"></div>
+      </div>
 
-create trigger purchase_commission_manage
-before insert or update on public.purchases
-for each row
-execute function public.manage_purchase_commission();
+    </section>
 
--- Admin permissions for sales management
-grant select, insert, update, delete
-on public.purchases to authenticated;
+    <!-- ADMIN -->
+    <section id="admin" hidden>
 
-grant select, update
-on public.profiles to authenticated;
+      <div class="panel">
+        <h2>FOUR Administration</h2>
+        <p>Admin control centre — manage your referral network and sales.</p>
+        <div id="adminStats" class="stats"></div>
+      </div>
 
--- Keep security enabled
-alter table public.profiles enable row level security;
-alter table public.purchases enable row level security;
+      <!-- CREATE RECRUITER -->
+      <div class="panel">
+        <h2>Create recruiter account</h2>
+        <form id="createForm">
+          <label>Recruiter name</label>
+          <input id="newName" required placeholder="Full name">
 
--- Admin can manage all sales
-drop policy if exists purchase_admin_manage on public.purchases;
+          <label>Email address</label>
+          <input id="newEmail" type="email" required placeholder="Email">
 
-create policy purchase_admin_manage
-on public.purchases
-for all
-to authenticated
-using (public.is_admin())
-with check (public.is_admin());
+          <label>Temporary password</label>
+          <input id="newPassword" type="password" minlength="6" required placeholder="Minimum 6 characters">
 
--- Recruiters can only read their own sales
-drop policy if exists purchase_recruiter_read on public.purchases;
+          <button type="submit">Create recruiter</button>
+          <div id="createMsg" class="message"></div>
+        </form>
+      </div>
 
-create policy purchase_recruiter_read
-on public.purchases
-for select
-to authenticated
-using (recruiter_id = auth.uid());
+      <!-- PROMOTE CUSTOMER -->
+      <div class="panel">
+        <h2>Promote customer to recruiter</h2>
+        <form id="promoteForm">
+          <label>Select customer</label>
+          <select id="promoteCustomer" required>
+            <option value="">Select customer</option>
+          </select>
+          <button type="submit">Promote to recruiter — 40%</button>
+          <div id="promoteMsg" class="message"></div>
+        </form>
+      </div>
 
--- Admin can update customer and recruiter profiles
-drop policy if exists profile_admin_update on public.profiles;
+      <!-- RECRUITER MANAGEMENT -->
+      <div class="panel">
+        <h2>Recruiter management</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Recruiter</th>
+                <th>Referral code</th>
+                <th>Clients</th>
+                <th>Paid sales</th>
+                <th>Commission</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="recruiterRows"></tbody>
+          </table>
+        </div>
+      </div>
 
-create policy profile_admin_update
-on public.profiles
-for update
-to authenticated
-using (public.is_admin())
-with check (public.is_admin());
+      <!-- CUSTOMER MANAGEMENT -->
+      <div class="panel">
+        <h2>Customer management</h2>
+        <div class="button-row">
+          <button id="csv" type="button">Export customer CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Email</th>
+                <th>Referred by</th>
+                <th>Joined</th>
+                <th>Role</th>
+              </tr>
+            </thead>
+            <tbody id="customerRows"></tbody>
+          </table>
+        </div>
+      </div>
 
--- Useful indexes
-create index if not exists purchases_payment_status_idx
-on public.purchases(payment_status);
+      <!-- RECORD SALE -->
+      <div class="panel">
+        <h2>Record a sale</h2>
+        <p>Record the sale as pending. Confirm payment only after the money has arrived.</p>
 
-create index if not exists purchases_commission_status_idx
-on public.purchases(commission_status);
+        <form id="saleForm">
+          <label>Referred customer</label>
+          <select id="saleCustomer" required>
+            <option value="">Select referred customer</option>
+          </select>
 
-create index if not exists profiles_role_active_idx
-on public.profiles(role, is_active);
+          <label>Product or package</label>
+          <input id="product" required placeholder="Product or package name">
 
-commit;
+          <label>Sale amount (ZAR)</label>
+          <input id="amount" type="number" min="0.01" step="0.01" required placeholder="0.00">
+
+          <label>Payment reference</label>
+          <input id="reference" placeholder="Optional payment reference">
+
+          <button type="submit">Record pending sale</button>
+          <div id="saleMsg" class="message"></div>
+        </form>
+      </div>
+
+      <!-- SALES LEDGER -->
+      <div class="panel">
+        <h2>Sales and commission ledger</h2>
+        <p>Confirm payments, record commission transfers and manage refunds.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Recruiter</th>
+                <th>Product</th>
+                <th>Sale value</th>
+                <th>Commission</th>
+                <th>Payment</th>
+                <th>Commission status</th>
+                <th>Payment reference</th>
+                <th>Transfer reference</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminSalesRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>FOUR — EMBEDDED | Referral Portal © <span id="year"></span></p>
+</footer>
+
+</body>
+</html>
