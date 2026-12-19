@@ -4,1261 +4,581 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#183b66">
+  <meta name="theme-color" content="#101820">
 
-  <title>FOUR — EMBEDDED | Account Portal</title>
+  <title>FOUR — EMBEDDED Referral Portal</title>
 
-  <link rel="stylesheet" href="style.css?v=18.2">
+  <link rel="stylesheet" href="style.css">
 
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="../../config.js"></script>
   <script defer src="app.js"></script>
-
-  <style>
-    :root {
-      --bg: #183b66;
-      --panel: #204872;
-      --panel2: #153354;
-      --line: #426184;
-      --txt: #ffffff;
-      --muted: #c1d1e3;
-      --gold: #e5b957;
-      --green: #43d6a0;
-      --red: #ff7777;
-      --navy: #183b66;
-      --teal: #e5b957;
-      --soft: #153354;
-    }
-
-    body {
-      background: var(--bg);
-      color: white;
-    }
-
-    header {
-      background: #153354;
-      border-bottom: 1px solid var(--gold);
-    }
-
-    h1, h2, h3 {
-      color: white;
-    }
-
-    p, label, .muted, .hint {
-      color: var(--muted);
-    }
-
-    .eyebrow {
-      color: var(--gold);
-    }
-
-    .panel {
-      background: var(--panel);
-      border-color: var(--line);
-    }
-
-    .stat {
-      background: #153354;
-      border-color: var(--line);
-      border-top: 3px solid var(--gold);
-    }
-
-    .stat b {
-      color: white;
-      overflow-wrap: anywhere;
-    }
-
-    button, .button {
-      background: var(--gold);
-      color: #183b66;
-      border-color: var(--gold);
-    }
-
-    .outline, .button.outline {
-      background: transparent;
-      color: white;
-      border-color: #829bb8;
-    }
-
-    input, select, textarea {
-      background: #153354;
-      color: white;
-      border-color: var(--line);
-    }
-
-    table {
-      background: var(--panel);
-    }
-
-    th {
-      background: #153354;
-      color: var(--gold);
-    }
-
-    td {
-      color: white;
-      border-color: var(--line);
-    }
-
-    a {
-      color: var(--gold);
-    }
-
-    .pill {
-      background: #153354;
-      color: var(--gold);
-    }
-
-    .hero {
-      padding: 40px 26px;
-      margin-bottom: 24px;
-      background: linear-gradient(
-        135deg, #153354, #204872
-      );
-      border: 1px solid var(--line);
-      border-radius: 14px;
-    }
-
-    .hero h1 {
-      font-size: clamp(32px, 5vw, 52px);
-      max-width: 800px;
-    }
-
-    .hero p {
-      max-width: 680px;
-    }
-
-    .brand-name {
-      font-size: 26px;
-      font-weight: 900;
-      letter-spacing: 2px;
-      color: white;
-    }
-
-    .brand-sub {
-      color: var(--gold);
-      font-size: 10px;
-      letter-spacing: 5px;
-    }
-
-    .button-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .code-display {
-      background: #153354;
-      border: 1px solid var(--line);
-      padding: 16px;
-      border-radius: 8px;
-      color: var(--gold);
-      font-size: 22px;
-      font-weight: bold;
-      overflow-wrap: anywhere;
-      margin: 10px 0 18px;
-    }
-
-    .section-heading {
-      margin: 30px 0 12px;
-      color: var(--gold);
-      font-size: 11px;
-      font-weight: bold;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-    }
-
-    .support-box {
-      background: #153354;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 22px;
-      margin-top: 20px;
-    }
-
-    footer {
-      background: #153354;
-      border-top: 1px solid var(--gold);
-    }
-
-    [hidden], .hidden {
-      display: none !important;
-    }
-
-    @media(max-width:760px) {
-      header {
-        flex-wrap: wrap;
-      }
-
-      .hero {
-        padding: 25px 18px;
-      }
-
-      .button-row {
-        flex-wrap: wrap;
-      }
-    }
-  </style>
 </head>
 
 <body>
 
-<!-- HEADER -->
+  <!-- =====================================================
+       HEADER
+  ====================================================== -->
 
-<header class="site-bar">
-
-  <div>
-    <div class="brand-name">FOUR</div>
-    <div class="brand-sub">EMBEDDED</div>
-  </div>
-
-  <div class="top-actions">
-
-    <a href="../../index.html"
-       class="button outline">
-      Main website
-    </a>
-
-    <span id="welcome" class="muted"></span>
-
-    <span id="role" class="pill"></span>
-
-    <span id="accountBadge" class="pill">
-      MEMBER
-    </span>
-
-    <button id="logout"
-            class="button outline"
-            type="button">
-      Log out
-    </button>
-
-  </div>
-
-</header>
-
-<main class="container">
-
-<!-- LOGIN AND REGISTRATION -->
-
-<section id="login">
-
-  <div class="hero">
-
-    <div class="eyebrow">
-      THE FOUR ECOSYSTEM
+  <header class="site-bar">
+    <div>
+      <div class="eyebrow">FOUR — EMBEDDED</div>
+      <h1>Referral Portal</h1>
+      <p class="muted">Trading discipline. Growth. Rewards.</p>
     </div>
 
-    <h1>
-      Your account.
-      Your network.
-      Your opportunities.
-    </h1>
-
-    <p>
-      Manage your FOUR membership, access
-      customer services and grow your referral
-      network from one professional platform.
-    </p>
-
-    <div class="button-row">
-
-      <a href="#loginForm" class="button">
-        Access your account
-      </a>
-
-      <a href="#signupForm"
-         class="button outline">
-        Create an account
-      </a>
-
+    <div class="top-actions">
+      <span id="welcome" class="muted"></span>
+      <span id="role" class="pill"></span>
+      <span id="accountBadge" class="pill">MEMBER</span>
+      <button id="logout" class="button outline" type="button">
+        Log out
+      </button>
     </div>
+  </header>
 
-  </div>
+  <main class="container">
 
-  <div class="grid2">
+    <!-- ===================================================
+         LOGIN AND REGISTRATION
+    ==================================================== -->
 
-    <!-- SIGN IN -->
-
-    <div class="panel">
-
-      <div class="eyebrow">
-        WELCOME BACK
-      </div>
-
-      <h2>Sign in to FOUR</h2>
-
-      <p>
-        Customer, recruiter and administrator
-        access through one secure account.
-      </p>
-
-      <form id="loginForm">
-
-        <label for="email">
-          Email address
-        </label>
-
-        <input id="email"
-               type="email"
-               autocomplete="email"
-               placeholder="Enter your email"
-               required>
-
-        <label for="password">
-          Password
-        </label>
-
-        <input id="password"
-               type="password"
-               autocomplete="current-password"
-               placeholder="Enter your password"
-               required>
-
-        <button type="submit">
-          Sign in
-        </button>
-
-        <div id="loginMsg"
-             class="message"
-             aria-live="polite">
-        </div>
-
-      </form>
-
-    </div>
-
-    <!-- REGISTRATION -->
-
-    <div class="panel">
-
-      <div class="eyebrow">
-        BECOME A MEMBER
-      </div>
-
-      <h2>Create your FOUR account</h2>
-
-      <p>
-        Join the FOUR platform and access
-        your personal membership services.
-      </p>
-
-      <form id="signupForm">
-
-        <label for="signupName">
-          Full name
-        </label>
-
-        <input id="signupName"
-               type="text"
-               autocomplete="name"
-               placeholder="Your full name"
-               required>
-
-        <label for="signupEmail">
-          Email address
-        </label>
-
-        <input id="signupEmail"
-               type="email"
-               autocomplete="email"
-               placeholder="Your email address"
-               required>
-
-        <label for="signupReferralCode">
-          Referral code (optional)
-        </label>
-
-        <input id="signupReferralCode"
-               type="text"
-               maxlength="40"
-               autocomplete="off"
-               placeholder="Enter referral code">
-
-        <p class="hint">
-          If someone invited you to FOUR,
-          enter their referral code.
-          Referral links automatically
-          capture the invitation code.
-        </p>
-
-        <label for="signupPassword">
-          Create password
-        </label>
-
-        <input id="signupPassword"
-               type="password"
-               minlength="6"
-               autocomplete="new-password"
-               placeholder="Create your password"
-               required>
-
-        <button type="submit">
-          Create account
-        </button>
-
-        <div id="signupMsg"
-             class="message"
-             aria-live="polite">
-        </div>
-
-      </form>
-
-    </div>
-
-  </div>
-
-</section>
-
-<!-- APPLICATION -->
-
-<section id="app" hidden>
-
-  <div class="hero">
-
-    <div class="eyebrow">
-      FOUR CONTROL CENTRE
-    </div>
-
-    <h1 id="dashboardTitle">
-      Your FOUR dashboard
-    </h1>
-
-    <p>
-      Membership, referrals, performance
-      and account management in one place.
-    </p>
-
-  </div>
-
-  <!-- CUSTOMER DASHBOARD -->
-
-  <section id="customer" hidden>
-
-    <div class="panel">
-
-      <div class="eyebrow">
-        CUSTOMER MEMBERSHIP
-      </div>
-
-      <h2>Welcome to FOUR</h2>
-
-      <p>
-        Manage your account and discover
-        everything FOUR has to offer.
-      </p>
+    <section id="login">
 
       <div class="grid2">
 
-        <div class="stat">
-
-          <small>Registered email</small>
-
-          <b id="customerEmail">—</b>
-
-        </div>
-
-        <div class="stat">
-
-          <small>Membership</small>
-
-          <b id="customerJoined">—</b>
-
-        </div>
-
-      </div>
-
-    </div>
-
-    <!-- CUSTOMER REFERRAL -->
-
-    <div class="panel">
-
-      <div class="eyebrow">
-        YOUR PERSONAL NETWORK
-      </div>
-
-      <h2>Your referral details</h2>
-
-      <p>
-        Invite other traders to FOUR using
-        your personal referral link.
-      </p>
-
-      <label>Your referral code</label>
-
-      <div id="customerCode"
-           class="code-display">
-        Not assigned
-      </div>
-
-      <label for="customerLink">
-        Your referral link
-      </label>
-
-      <input id="customerLink"
-             type="text"
-             readonly>
-
-      <div class="button-row">
-
-        <button id="customerCopy"
-                type="button">
-          Copy referral link
-        </button>
-
-        <button id="customerShare"
-                class="outline"
-                type="button">
-          Share on WhatsApp
-        </button>
-
-      </div>
-
-      <div id="customerCopyMsg"
-           class="message">
-      </div>
-
-      <p class="hint">
-        Commission eligibility requires
-        recruiter approval by administration.
-      </p>
-
-    </div>
-
-    <!-- CUSTOMER SERVICES -->
-
-    <div class="panel">
-
-      <div class="eyebrow">
-        EXPLORE FOUR
-      </div>
-
-      <h2>Customer services</h2>
-
-      <div class="grid3">
-
-        <div class="feature">
-
-          <h3>Trading software</h3>
-
-          <p>
-            Explore FOUR trading tools,
-            protection and journal features.
+        <!-- LOGIN -->
+        <div class="panel">
+          <div class="eyebrow">WELCOME BACK</div>
+          <h2>Sign in</h2>
+          <p class="muted">
+            Access your FOUR — EMBEDDED account.
           </p>
 
-          <div class="button-row">
+          <form id="loginForm">
 
-            <a href="../../index.html"
-               class="button">
-              View packages
-            </a>
+            <label for="email">Email address</label>
+            <input
+              id="email"
+              type="email"
+              placeholder="Enter your email"
+              autocomplete="email"
+              required
+            >
 
-          </div>
+            <label for="password">Password</label>
+            <input
+              id="password"
+              type="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+            >
 
+            <button class="button" type="submit">
+              Sign in
+            </button>
+
+            <div id="loginMsg" class="message"></div>
+
+          </form>
         </div>
 
-        <div class="feature">
-
-          <h3>Become a recruiter</h3>
-
-          <p>
-            Contact FOUR to apply for
-            recruiter approval and
-            commission eligibility.
+        <!-- CUSTOMER REGISTRATION -->
+        <div class="panel">
+          <div class="eyebrow">JOIN FOUR</div>
+          <h2>Create customer account</h2>
+          <p class="muted">
+            Register your account and start your journey.
           </p>
 
-          <div class="button-row">
+          <form id="signupForm">
 
-            <a href="https://wa.me/27706908553?text=I%20would%20like%20to%20apply%20as%20a%20FOUR%20recruiter"
-               target="_blank"
-               rel="noopener"
-               class="button">
-              Apply now
-            </a>
+            <label for="signupName">Full name</label>
+            <input
+              id="signupName"
+              type="text"
+              placeholder="Enter your full name"
+              autocomplete="name"
+              required
+            >
 
-          </div>
+            <label for="signupEmail">Email address</label>
+            <input
+              id="signupEmail"
+              type="email"
+              placeholder="Enter your email"
+              autocomplete="email"
+              required
+            >
 
+            <label for="signupReferralCode">Referral code</label>
+            <input
+              id="signupReferralCode"
+              type="text"
+              placeholder="Enter referral code (optional)"
+              maxlength="40"
+              autocomplete="off"
+            >
+
+            <p class="hint">
+              If a recruiter invited you, enter their referral code.
+              If you opened their referral link, the code should
+              appear automatically.
+            </p>
+
+            <label for="signupPassword">Create password</label>
+            <input
+              id="signupPassword"
+              type="password"
+              placeholder="Create a password"
+              autocomplete="new-password"
+              minlength="6"
+              required
+            >
+
+            <button class="button" type="submit">
+              Create account
+            </button>
+
+            <div id="signupMsg" class="message"></div>
+
+          </form>
         </div>
 
-        <div class="feature">
-
-          <h3>Technical support</h3>
-
-          <p>
-            Get assistance with installation,
-            purchases and account access.
-          </p>
-
-          <div class="button-row">
-
-            <a href="https://wa.me/27706908553"
-               target="_blank"
-               rel="noopener"
-               class="button">
-              Get support
-            </a>
-
-          </div>
-
-        </div>
-
       </div>
 
-    </div>
+    </section>
 
-  </section>
+    <!-- ===================================================
+         APPLICATION DASHBOARD
+    ==================================================== -->
 
-  <!-- RECRUITER DASHBOARD -->
+    <section id="app" hidden>
 
-  <section id="recruiter" hidden>
-
-    <div class="panel">
-
-      <div class="eyebrow">
-        RECRUITER CONTROL CENTRE
-      </div>
-
-      <h2>Your referral business</h2>
-
-      <p>
-        Monitor your network, confirmed sales
-        and earned commissions.
-      </p>
-
-      <div id="recruiterStats"
-           class="stats">
-      </div>
-
-      <div id="networkMsg"
-           class="message">
-      </div>
-
-    </div>
-
-    <div class="grid2">
-
-      <!-- REFERRAL LINK -->
-
+      <!-- ACCOUNT INFORMATION -->
       <div class="panel">
-
-        <div class="eyebrow">
-          GROW YOUR NETWORK
-        </div>
-
-        <h2>Your referral link</h2>
-
-        <label>Your referral code</label>
-
-        <div id="myCode"
-             class="code-display">
-          Loading...
-        </div>
-
-        <label for="myLink">
-          Personal referral link
-        </label>
-
-        <input id="myLink"
-               type="text"
-               readonly>
-
-        <div class="button-row">
-
-          <button id="copy"
-                  type="button">
-            Copy referral link
-          </button>
-
-          <button id="share"
-                  class="outline"
-                  type="button">
-            Share on WhatsApp
-          </button>
-
-        </div>
-
-        <div id="copyMsg"
-             class="message">
-        </div>
-
-      </div>
-
-      <!-- INVITATION -->
-
-      <div class="panel">
-
-        <div class="eyebrow">
-          MARKETING TOOLS
-        </div>
-
-        <h2>Your invitation message</h2>
-
-        <label for="promoText">
-          Ready-to-share message
-        </label>
-
-        <textarea id="promoText"
-                  rows="6"
-                  readonly>
-        </textarea>
-
-        <div class="button-row">
-
-          <button id="copyPromo"
-                  class="outline"
-                  type="button">
-            Copy invitation
-          </button>
-
-          <a id="waShare"
-             class="button"
-             href="https://wa.me/"
-             target="_blank"
-             rel="noopener">
-            Open WhatsApp
-          </a>
-
-        </div>
-
-      </div>
-
-    </div>
-
-    <!-- REFERRED CUSTOMERS -->
-
-    <div class="panel">
-
-      <h2>My referred customers</h2>
-
-      <div class="scroll">
-
-        <table>
-
-          <thead>
-
-            <tr>
-              <th>Customer</th>
-              <th>Date joined</th>
-              <th>Paid sales</th>
-              <th>Commission</th>
-            </tr>
-
-          </thead>
-
-          <tbody id="myRows">
-
-            <tr>
-              <td colspan="4">
-                Loading customers...
-              </td>
-            </tr>
-
-          </tbody>
-
-        </table>
-
-      </div>
-
-    </div>
-
-    <!-- COMMISSIONS -->
-
-    <div class="panel">
-
-      <h2>My sales and commissions</h2>
-
-      <div class="scroll">
-
-        <table>
-
-          <thead>
-
-            <tr>
-              <th>Date</th>
-              <th>Customer</th>
-              <th>Sale amount</th>
-              <th>Commission</th>
-              <th>Reference</th>
-              <th>Payment status</th>
-              <th>Commission status</th>
-            </tr>
-
-          </thead>
-
-          <tbody id="commissionRows">
-
-            <tr>
-              <td colspan="7">
-                No sales history yet.
-              </td>
-            </tr>
-
-          </tbody>
-
-        </table>
-
-      </div>
-
-    </div>
-
-  </section>
-
-  <!-- ADMIN DASHBOARD -->
-
-  <section id="admin" hidden>
-
-    <div class="panel">
-
-      <div class="eyebrow">
-        ADMINISTRATION
-      </div>
-
-      <h2>FOUR Management Centre</h2>
-
-      <p>
-        Manage the entire FOUR referral
-        ecosystem from one control centre.
-      </p>
-
-      <div id="adminStats"
-           class="stats">
-      </div>
-
-      <div id="createMsg"
-           class="message">
-      </div>
-
-      <div class="button-row">
-
-        <a href="#recruiterManagement"
-           class="button outline">
-          Recruiters
-        </a>
-
-        <a href="#customerManagement"
-           class="button outline">
-          Customers
-        </a>
-
-        <a href="#saleManagement"
-           class="button outline">
-          Sales
-        </a>
-
-        <a href="#commissionManagement"
-           class="button outline">
-          Commissions
-        </a>
-
-      </div>
-
-    </div>
-
-    <div class="grid2">
-
-      <!-- CREATE RECRUITER -->
-
-      <div class="panel">
-
-        <div class="eyebrow">
-          NETWORK EXPANSION
-        </div>
-
-        <h2>Create recruiter</h2>
-
-        <form id="createForm">
-
-          <label for="newName">
-            Full name
-          </label>
-
-          <input id="newName"
-                 type="text"
-                 placeholder="Recruiter name"
-                 required>
-
-          <label for="newEmail">
-            Email address
-          </label>
-
-          <input id="newEmail"
-                 type="email"
-                 placeholder="Recruiter email"
-                 required>
-
-          <label for="newPassword">
-            Temporary password
-          </label>
-
-          <input id="newPassword"
-                 type="password"
-                 minlength="6"
-                 placeholder="Temporary password"
-                 required>
-
-          <p class="hint">
-            Standard recruiter commission: 40%.
-          </p>
-
-          <button type="submit">
-            Create recruiter
-          </button>
-
-        </form>
-
-      </div>
-
-      <!-- PROMOTE CUSTOMER -->
-
-      <div class="panel">
-
-        <div class="eyebrow">
-          RECRUITER APPROVAL
-        </div>
-
-        <h2>Promote customer</h2>
-
-        <p>
-          Approve an existing customer
-          to become a recruiter.
+        <div class="eyebrow">ACCOUNT OVERVIEW</div>
+        <h2 id="dashboardTitle">FOUR Dashboard</h2>
+        <p class="muted">
+          Manage your FOUR — EMBEDDED account.
         </p>
-
-        <form id="promoteForm">
-
-          <label for="promoteCustomer">
-            Select customer
-          </label>
-
-          <select id="promoteCustomer"
-                  required>
-
-            <option value="">
-              Select customer
-            </option>
-
-          </select>
-
-          <button type="submit">
-            Approve recruiter
-          </button>
-
-          <div id="promoteMsg"
-               class="message">
-          </div>
-
-        </form>
-
       </div>
 
-    </div>
+      <!-- =================================================
+           CUSTOMER DASHBOARD
+      ================================================== -->
 
-    <!-- RECRUITER MANAGEMENT -->
+      <section id="customer" hidden>
 
-    <div class="panel"
-         id="recruiterManagement">
-
-      <div class="eyebrow">
-        NETWORK MANAGEMENT
-      </div>
-
-      <h2>Recruiter management</h2>
-
-      <p>
-        Manage recruiter status, referral
-        links and commission performance.
-      </p>
-
-      <div class="scroll">
-
-        <table>
-
-          <thead>
-
-            <tr>
-              <th>Recruiter</th>
-              <th>Referral code</th>
-              <th>Customers</th>
-              <th>Paid sales</th>
-              <th>Commission</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-
-          </thead>
-
-          <tbody id="recruiterRows">
-
-            <tr>
-              <td colspan="7">
-                Loading recruiters...
-              </td>
-            </tr>
-
-          </tbody>
-
-        </table>
-
-      </div>
-
-    </div>
-
-    <!-- CUSTOMER MANAGEMENT -->
-
-    <div class="panel"
-         id="customerManagement">
-
-      <div class="top">
-
-        <div>
-
-          <div class="eyebrow">
-            MEMBERSHIP MANAGEMENT
-          </div>
-
-          <h2>Customer management</h2>
+        <div class="panel">
+          <div class="eyebrow">CUSTOMER ACCOUNT</div>
+          <h2>Welcome to FOUR</h2>
 
           <p>
-            View, edit, suspend or
-            promote customer accounts.
+            Your customer account is active on the
+            FOUR — EMBEDDED platform.
           </p>
 
+          <div class="stat">
+            <small>Registered email</small>
+            <b id="customerEmail">—</b>
+          </div>
+
+          <div class="stat">
+            <small>Membership</small>
+            <b id="customerJoined">—</b>
+          </div>
+
+          <p class="muted">
+            Contact administration if you need help with your account.
+          </p>
         </div>
 
-        <button id="csv"
-                class="outline"
-                type="button">
-          Export CSV
-        </button>
+      </section>
 
-      </div>
+      <!-- =================================================
+           RECRUITER DASHBOARD
+      ================================================== -->
 
-      <div class="scroll">
+      <section id="recruiter" hidden>
 
-        <table>
+        <div class="panel">
+          <div class="eyebrow">RECRUITER CONTROL CENTRE</div>
+          <h2>Your referral dashboard</h2>
 
-          <thead>
+          <p class="muted">
+            Invite customers and monitor your referral activity.
+          </p>
 
-            <tr>
-              <th>Customer</th>
-              <th>Email</th>
-              <th>Referred by</th>
-              <th>Date joined</th>
-              <th>Status and actions</th>
-            </tr>
-
-          </thead>
-
-          <tbody id="customerRows">
-
-            <tr>
-              <td colspan="5">
-                Loading customers...
-              </td>
-            </tr>
-
-          </tbody>
-
-        </table>
-
-      </div>
-
-    </div>
-
-    <!-- RECORD SALE -->
-
-    <div class="panel"
-         id="saleManagement">
-
-      <div class="eyebrow">
-        SALES MANAGEMENT
-      </div>
-
-      <h2>Record a customer sale</h2>
-
-      <form id="saleForm">
-
-        <label for="saleCustomer">
-          Select referred customer
-        </label>
-
-        <select id="saleCustomer"
-                required>
-
-          <option value="">
-            Select referred customer
-          </option>
-
-        </select>
-
-        <label for="product">
-          Product or package
-        </label>
-
-        <input id="product"
-               type="text"
-               list="packageOptions"
-               placeholder="Select or enter package"
-               required>
-
-        <datalist id="packageOptions">
-
-          <option value="FOUR Dashboard">
-          <option value="FOUR Complete Bundle">
-          <option value="FOUR Journal + Signals">
-
-        </datalist>
-
-        <label for="amount">
-          Sale amount (ZAR)
-        </label>
-
-        <input id="amount"
-               type="number"
-               min="0.01"
-               step="0.01"
-               placeholder="Sale amount"
-               required>
-
-        <label for="reference">
-          Payment reference
-        </label>
-
-        <input id="reference"
-               type="text"
-               placeholder="Payment reference">
-
-        <button type="submit">
-          Record pending sale
-        </button>
-
-        <div id="saleMsg"
-             class="message">
+          <div id="recruiterStats" class="stats"></div>
+          <div id="networkMsg" class="message"></div>
         </div>
 
-      </form>
+        <!-- REFERRAL LINK -->
+        <div class="panel">
+          <h2>Your referral details</h2>
 
-    </div>
+          <label>Your referral code</label>
+          <div id="myCode" class="code-display">Loading...</div>
 
-    <!-- SALES AND COMMISSIONS -->
+          <label for="myLink">Your referral link</label>
+          <input
+            id="myLink"
+            type="text"
+            readonly
+          >
 
-    <div class="panel"
-         id="commissionManagement">
+          <div class="button-row">
+            <button id="copy" class="button" type="button">
+              Copy referral link
+            </button>
 
-      <div class="eyebrow">
-        FINANCIAL MANAGEMENT
-      </div>
+            <button id="share" class="button outline" type="button">
+              Share on WhatsApp
+            </button>
+          </div>
 
-      <h2>Sales and commission ledger</h2>
+          <div id="copyMsg" class="message"></div>
+        </div>
 
-      <p>
-        Confirm payments, record commission
-        transfers and manage cancellations
-        or refunds.
-      </p>
+        <!-- INVITATION MESSAGE -->
+        <div class="panel">
+          <h2>Your invitation message</h2>
 
-      <div class="scroll">
+          <label for="promoText">Message to share</label>
+          <textarea
+            id="promoText"
+            rows="5"
+            readonly
+          ></textarea>
 
-        <table>
+          <div class="button-row">
+            <button id="copyPromo" class="button outline" type="button">
+              Copy invitation
+            </button>
 
-          <thead>
+            <a
+              id="waShare"
+              class="button"
+              href="https://wa.me/"
+              target="_blank"
+              rel="noopener"
+            >
+              Open WhatsApp
+            </a>
+          </div>
+        </div>
 
-            <tr>
-              <th>Date</th>
-              <th>Customer</th>
-              <th>Recruiter</th>
-              <th>Product</th>
-              <th>Sale amount</th>
-              <th>Commission</th>
-              <th>Payment status</th>
-              <th>Commission status</th>
-              <th>Payment reference</th>
-              <th>Transfer reference</th>
-              <th>Actions</th>
-            </tr>
+        <!-- RECRUITER CUSTOMERS -->
+        <div class="panel">
+          <h2>My referred customers</h2>
 
-          </thead>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Date joined</th>
+                  <th>Paid sales</th>
+                  <th>Commission</th>
+                </tr>
+              </thead>
 
-          <tbody id="adminSalesRows">
+              <tbody id="myRows">
+                <tr>
+                  <td colspan="4">Loading customers...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-            <tr>
-              <td colspan="11">
-                Loading sales...
-              </td>
-            </tr>
+        <!-- RECRUITER COMMISSIONS -->
+        <div class="panel">
+          <h2>My sales and commissions</h2>
 
-          </tbody>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Customer</th>
+                  <th>Sale amount</th>
+                  <th>Commission</th>
+                  <th>Reference</th>
+                  <th>Payment status</th>
+                  <th>Commission status</th>
+                </tr>
+              </thead>
 
-        </table>
+              <tbody id="commissionRows">
+                <tr>
+                  <td colspan="7">No sales history yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-      </div>
+      </section>
 
-    </div>
+      <!-- =================================================
+           ADMIN DASHBOARD
+      ================================================== -->
 
-  </section>
+      <section id="admin" hidden>
 
-</section>
+        <div class="panel">
+          <div class="eyebrow">ADMINISTRATION</div>
+          <h2>FOUR Management Centre</h2>
 
-<!-- SUPPORT -->
+          <p class="muted">
+            Manage recruiters, customers, sales and commissions.
+          </p>
 
-<div class="support-box">
+          <div id="adminStats" class="stats"></div>
+          <div id="createMsg" class="message"></div>
+        </div>
 
-  <div class="eyebrow">
-    FOUR CUSTOMER SERVICES
-  </div>
+        <!-- CREATE RECRUITER -->
+        <div class="panel">
+          <h2>Create recruiter</h2>
 
-  <h2>How can we help you?</h2>
+          <p class="muted">
+            Create a new recruiter account.
+          </p>
 
-  <p>
-    Contact our team for account assistance,
-    software installation, purchases and
-    recruiter enquiries.
-  </p>
+          <form id="createForm">
 
-  <div class="button-row">
+            <label for="newName">Recruiter full name</label>
+            <input
+              id="newName"
+              type="text"
+              placeholder="Enter full name"
+              required
+            >
 
-    <a href="https://wa.me/27706908553"
-       target="_blank"
-       rel="noopener"
-       class="button">
-      WhatsApp support
-    </a>
+            <label for="newEmail">Recruiter email</label>
+            <input
+              id="newEmail"
+              type="email"
+              placeholder="Enter email address"
+              required
+            >
 
-    <a href="mailto:fourembedded@gmail.com"
-       class="button outline">
-      Email support
-    </a>
+            <label for="newPassword">Temporary password</label>
+            <input
+              id="newPassword"
+              type="password"
+              placeholder="Create temporary password"
+              minlength="6"
+              required
+            >
 
-    <a href="../../index.html"
-       class="button outline">
-      Main website
-    </a>
+            <button class="button" type="submit">
+              Create recruiter
+            </button>
 
-  </div>
+          </form>
+        </div>
 
-</div>
+        <!-- RECRUITER MANAGEMENT -->
+        <div class="panel">
+          <h2>Recruiter management</h2>
 
-</main>
+          <p class="muted">
+            View recruiter referral links, customers and commissions.
+          </p>
 
-<!-- FOOTER -->
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Recruiter</th>
+                  <th>Referral code</th>
+                  <th>Customers</th>
+                  <th>Paid sales</th>
+                  <th>Commission</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
 
-<footer class="footer">
+              <tbody id="recruiterRows">
+                <tr>
+                  <td colspan="7">Loading recruiters...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-  <div class="brand-name">FOUR</div>
+        <!-- CUSTOMER MANAGEMENT -->
+        <div class="panel">
+          <div class="row">
+            <div>
+              <h2>Customer management</h2>
+              <p class="muted">
+                View, edit, suspend or promote customers.
+              </p>
+            </div>
 
-  <div class="brand-sub">EMBEDDED</div>
+            <button id="csv" class="button outline" type="button">
+              Export CSV
+            </button>
+          </div>
 
-  <p>
-    Discipline. Protection. Performance.
-  </p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Email</th>
+                  <th>Referred by</th>
+                  <th>Date joined</th>
+                  <th>Status and actions</th>
+                </tr>
+              </thead>
 
-  <p>
-    © <span id="year"></span>
-    FOUR — EMBEDDED
-  </p>
+              <tbody id="customerRows">
+                <tr>
+                  <td colspan="5">Loading customers...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-</footer>
+        <!-- PROMOTE CUSTOMER -->
+        <div class="panel">
+          <h2>Promote customer to recruiter</h2>
+
+          <p class="muted">
+            Select an existing customer to promote.
+          </p>
+
+          <form id="promoteForm">
+
+            <label for="promoteCustomer">Select customer</label>
+            <select id="promoteCustomer" required>
+              <option value="">Select customer</option>
+            </select>
+
+            <button class="button" type="submit">
+              Promote customer
+            </button>
+
+            <div id="promoteMsg" class="message"></div>
+
+          </form>
+        </div>
+
+        <!-- RECORD SALE -->
+        <div class="panel">
+          <h2>Record a sale</h2>
+
+          <p class="muted">
+            Record a sale for a referred customer.
+          </p>
+
+          <form id="saleForm">
+
+            <label for="saleCustomer">Select customer</label>
+            <select id="saleCustomer" required>
+              <option value="">Select referred customer</option>
+            </select>
+
+            <label for="product">Product or package</label>
+            <input
+              id="product"
+              type="text"
+              placeholder="Enter product or package"
+              required
+            >
+
+            <label for="amount">Sale amount (ZAR)</label>
+            <input
+              id="amount"
+              type="number"
+              min="0.01"
+              step="0.01"
+              placeholder="Enter sale amount"
+              required
+            >
+
+            <label for="reference">Payment reference</label>
+            <input
+              id="reference"
+              type="text"
+              placeholder="Enter payment reference"
+            >
+
+            <button class="button" type="submit">
+              Record pending sale
+            </button>
+
+            <div id="saleMsg" class="message"></div>
+
+          </form>
+        </div>
+
+        <!-- SALES AND COMMISSION LEDGER -->
+        <div class="panel">
+          <h2>Sales and commission ledger</h2>
+
+          <p class="muted">
+            Confirm customer payments, process commissions,
+            and manage cancellations or refunds.
+          </p>
+
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Customer</th>
+                  <th>Recruiter</th>
+                  <th>Product</th>
+                  <th>Sale amount</th>
+                  <th>Commission</th>
+                  <th>Payment status</th>
+                  <th>Commission status</th>
+                  <th>Payment reference</th>
+                  <th>Transfer reference</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody id="adminSalesRows">
+                <tr>
+                  <td colspan="11">Loading sales...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+    </section>
+
+  </main>
+
+  <!-- =====================================================
+       FOOTER
+  ====================================================== -->
+
+  <footer class="footer">
+    <p>FOUR — EMBEDDED</p>
+    <p class="muted">
+      Referral Management Portal
+    </p>
+    <p class="muted">
+      © <span id="year"></span> FOUR — EMBEDDED
+    </p>
+  </footer>
 
 </body>
 </html>
