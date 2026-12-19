@@ -3,452 +3,204 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111827">
-<meta name="description" content="FOUR Embedded — simple trading discipline and risk tools for MT5 traders.">
+<meta name="theme-color" content="#172554">
+<meta name="description" content="FOUR Embedded — trading discipline and risk management tools for MT5 traders.">
 <title>FOUR — EMBEDDED | Trade with discipline</title>
 
 <style>
 :root {
-  --ink:#111827;
-  --muted:#667085;
-  --gold:#b99a60;
-  --line:#e7e9ee;
-  --soft:#f6f7f9;
-  --white:#fff;
-  --green:#16794b;
+  --ink:#172554;
+  --muted:#596579;
+  --gold:#d5a94f;
+  --line:#dce4ef;
+  --soft:#f1f6fb;
+  --teal:#159b91;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.55}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.wrap{width:min(1080px,calc(100% - 40px));margin:auto}
+
+.top{
+  background:linear-gradient(90deg,#101b3c,#183b66);
+  color:#d1d5db;text-align:center;padding:8px 14px;
+  font-size:11px;letter-spacing:.08em
+}
+.top b{color:#f0c96c}
+
+.nav{
+  height:72px;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid var(--line);
+  position:sticky;top:0;background:rgba(255,255,255,.96);
+  backdrop-filter:blur(10px);z-index:10;
+  padding:0 max(20px,calc((100vw - 1080px)/2))
+}
+.logo{font-weight:850;font-size:23px;letter-spacing:-1px}
+.logo span{color:var(--teal)}
+.logo small{display:block;font-size:8px;letter-spacing:3px;color:#858b98}
+.navright{display:flex;align-items:center;gap:14px}
+.links{display:flex;gap:22px;font-size:12px;font-weight:650;color:#475467}
+.links a:hover{color:var(--teal)}
+
+.currency{display:flex;background:#eaf2f7;padding:3px;border-radius:30px}
+.currency button{
+  border:0;background:transparent;padding:7px 10px;
+  border-radius:25px;font-size:11px;font-weight:750;color:var(--muted)
+}
+.currency button.active{background:#147d83;color:white}
+
+.btn{
+  border:0;border-radius:8px;padding:12px 17px;
+  font-size:12px;font-weight:800;display:inline-flex;
+  justify-content:center;align-items:center;gap:7px
+}
+.dark{background:var(--ink);color:white}
+.gold{background:var(--gold);color:#171717}
+.outline{background:white;border:1px solid var(--line);color:var(--ink)}
+
+.hero{
+  background:
+    radial-gradient(ellipse at 82% 15%,rgba(31,151,151,.32),transparent 38%),
+    linear-gradient(120deg,#101b3c 0%,#173b68 58%,#155e68 100%);
+  color:white;padding:76px 0 70px
+}
+.hero-inner{max-width:760px}
+.eyebrow{font-size:10px;letter-spacing:2px;font-weight:800;color:#f0c96c}
+.hero h1{font-size:clamp(38px,6vw,64px);line-height:1.04;letter-spacing:-2px;margin:16px 0}
+.hero h1 span{color:#f0c96c}
+.hero p{color:#c6ccd5;font-size:16px;max-width:620px;margin:0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}
+.hero-note{font-size:11px;color:#c6d1df;margin-top:17px}
+.hero-distinction{
+  max-width:650px;padding:12px 15px;
+  border-left:3px solid #e5b957;
+  background:rgba(255,255,255,.08);
+  border-radius:0 8px 8px 0;color:#e2eaf4;line-height:1.6
 }
 
-* { box-sizing:border-box; }
-html { scroll-behavior:smooth; }
-body {
-  margin:0;
-  font-family:Inter,Arial,sans-serif;
-  color:var(--ink);
-  background:#fff;
-  line-height:1.55;
-}
-a { color:inherit; text-decoration:none; }
-button { font:inherit; cursor:pointer; }
+.section{padding:66px 0}
+.section.alt{background:linear-gradient(180deg,#f1f6fb,#f8fafc)}
+.kicker{font-size:10px;font-weight:850;letter-spacing:2px;color:#147d83}
+.section h2{font-size:clamp(27px,4vw,38px);line-height:1.15;letter-spacing:-1px;margin:9px 0 10px}
+.intro{color:var(--muted);font-size:14px;max-width:650px}
 
-.wrap {
-  width:min(1080px,calc(100% - 40px));
-  margin:auto;
+.features{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:12px;margin-top:28px
 }
+.feature{
+  border:1px solid var(--line);border-radius:12px;
+  padding:20px;background:white;
+  box-shadow:0 7px 22px rgba(23,37,84,.035)
+}
+.feature:nth-child(4n+1){border-top:3px solid #159b91}
+.feature:nth-child(4n+2){border-top:3px solid #e5b957}
+.feature:nth-child(4n+3){border-top:3px solid #668bd1}
+.feature:nth-child(4n){border-top:3px solid #9b83c7}
+.feature .num{font-size:10px;color:#147d83;font-weight:900;letter-spacing:1px}
+.feature h3{font-size:15px;margin:10px 0 5px}
+.feature p{font-size:12px;color:var(--muted);margin:0}
 
-.top {
-  background:#111827;
-  color:#d1d5db;
-  text-align:center;
-  padding:8px 14px;
-  font-size:11px;
-  letter-spacing:.08em;
-}
-.top b { color:#d5b879; }
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:28px}
+.step{border-top:2px solid var(--teal);padding-top:15px}
+.step b{font-size:13px}
+.step p{font-size:12px;color:var(--muted)}
 
-.nav {
-  height:72px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  border-bottom:1px solid var(--line);
-  position:sticky;
-  top:0;
-  background:rgba(255,255,255,.96);
-  backdrop-filter:blur(10px);
-  z-index:10;
-  padding:0 max(20px,calc((100vw - 1080px)/2));
+.pricing{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:14px;margin-top:28px;align-items:stretch
 }
+.plan{
+  border:1px solid var(--line);border-radius:13px;
+  padding:22px;background:white;display:flex;flex-direction:column
+}
+.plan.best{
+  background:linear-gradient(145deg,#142448,#18536b);
+  color:white;border-color:#18536b
+}
+.plan-tag{font-size:9px;letter-spacing:1.4px;font-weight:850;color:#e5b957}
+.plan h3{font-size:18px;margin:8px 0}
+.price{font-size:34px;font-weight:850;letter-spacing:-1.5px;margin:8px 0 0}
+.once{font-size:10px;color:var(--muted)}
+.best .once{color:#aeb6c3}
+.plan ul{padding:0;margin:18px 0 22px;list-style:none;flex:1}
+.plan li{font-size:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.best li{border-color:#52647a;color:#e5e7eb}
+.plan li:before{content:'✓';color:var(--gold);font-weight:900;margin-right:9px}
+.plan .btn{width:100%}
+.best .btn{background:var(--gold);color:#172554}
+.pricing-note{font-size:11px;color:var(--muted);margin-top:15px}
 
-.logo {
-  font-weight:850;
-  font-size:23px;
-  letter-spacing:-1px;
-}
-.logo span { color:var(--gold); }
-.logo small {
-  display:block;
-  font-size:8px;
-  letter-spacing:3px;
-  color:#858b98;
-}
+.faq{max-width:760px;margin-top:24px}
+.faq details{padding:15px 0;border-bottom:1px solid var(--line)}
+.faq summary{font-size:13px;font-weight:800;cursor:pointer}
+.faq p{font-size:12px;color:var(--muted);margin:9px 0 0}
 
-.navright {
-  display:flex;
-  align-items:center;
-  gap:14px;
+.contact{
+  background:linear-gradient(120deg,#142448,#17616a);
+  color:white;padding:42px;border-radius:14px;
+  display:flex;justify-content:space-between;
+  align-items:center;gap:24px
 }
-.links {
-  display:flex;
-  gap:22px;
-  font-size:12px;
-  font-weight:650;
-  color:#475467;
-}
-.links a:hover { color:var(--gold); }
+.contact h2{margin:0;font-size:28px}
+.contact p{color:#d5e0e8;font-size:13px;margin:7px 0 0}
+.contact .kicker{color:#f0c96c}
 
-.currency {
-  display:flex;
-  background:var(--soft);
-  padding:3px;
-  border-radius:30px;
-}
-.currency button {
-  border:0;
-  background:transparent;
-  padding:7px 10px;
-  border-radius:25px;
-  font-size:11px;
-  font-weight:750;
-  color:var(--muted);
-}
-.currency button.active {
-  background:var(--ink);
-  color:white;
-}
+footer{background:#0d1731;color:#9ca3af;text-align:center;padding:28px 16px;font-size:11px}
+footer b{color:white}
 
-.btn {
-  border:0;
-  border-radius:8px;
-  padding:12px 17px;
-  font-size:12px;
-  font-weight:800;
-  display:inline-flex;
-  justify-content:center;
-  align-items:center;
-  gap:7px;
+.modal{
+  position:fixed;inset:0;background:rgba(10,15,25,.65);
+  display:none;align-items:center;justify-content:center;
+  padding:16px;z-index:30
 }
-.dark { background:var(--ink); color:white; }
-.gold { background:var(--gold); color:#171717; }
-.outline {
-  background:white;
-  border:1px solid var(--line);
-  color:var(--ink);
+.modal.show{display:flex}
+.modalbox{
+  width:min(460px,100%);max-height:90vh;overflow:auto;
+  background:white;border-radius:14px;padding:22px
 }
+.modalbox h3{margin:0 0 5px;font-size:21px}
+.modalbox p{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:6px;margin:16px 0}
+.tabs button{
+  flex:1;border:1px solid var(--line);background:white;
+  padding:9px 5px;border-radius:7px;font-size:11px;font-weight:800
+}
+.tabs button.active{background:var(--ink);color:white}
+.payview{display:none}
+.payview.active{display:block}
+.paybox{
+  background:var(--soft);border:1px solid var(--line);
+  padding:14px;border-radius:9px;font-size:12px;
+  line-height:1.8;overflow-wrap:anywhere
+}
+.payview .btn{width:100%;margin-top:12px}
+.alert{font-size:10px!important;color:#946b25!important}
+.close{width:100%;margin-top:12px}
 
-.hero {
-  background:#111827;
-  color:white;
-  padding:76px 0 70px;
+@media(max-width:760px){
+  .links{display:none}
+  .nav{height:64px}
+  .hero{padding:58px 0}
+  .features{grid-template-columns:repeat(2,1fr)}
+  .pricing{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr;gap:12px}
+  .contact{padding:27px;display:block}
+  .contact .btn{margin-top:18px}
+  .section{padding:50px 0}
+  .hero-distinction{font-size:10px}
 }
-.hero-inner { max-width:760px; }
-.eyebrow {
-  font-size:10px;
-  letter-spacing:2px;
-  font-weight:800;
-  color:#d5b879;
+@media(max-width:420px){
+  .wrap{width:calc(100% - 30px)}
+  .nav{padding:0 15px}
+  .navright{gap:7px}
+  .currency button{padding:6px 8px}
+  .nav .btn{padding:9px 11px}
+  .features{grid-template-columns:1fr}
+  .hero h1{letter-spacing:-1.4px}
 }
-.hero h1 {
-  font-size:clamp(38px,6vw,64px);
-  line-height:1.04;
-  letter-spacing:-2px;
-  margin:16px 0;
-}
-.hero h1 span { color:#d5b879; }
-.hero p {
-  color:#c6ccd5;
-  font-size:16px;
-  max-width:590px;
-  margin:0;
-}
-.actions {
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-  margin-top:25px;
-}
-.hero-note {
-  font-size:11px;
-  color:#9ca3af;
-  margin-top:17px;
-}
-
-.section { padding:66px 0; }
-.section.alt { background:var(--soft); }
-
-.kicker {
-  font-size:10px;
-  font-weight:850;
-  letter-spacing:2px;
-  color:#987b45;
-}
-.section h2 {
-  font-size:clamp(27px,4vw,38px);
-  line-height:1.15;
-  letter-spacing:-1px;
-  margin:9px 0 10px;
-}
-.intro {
-  color:var(--muted);
-  font-size:14px;
-  max-width:650px;
-}
-
-.features {
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:12px;
-  margin-top:28px;
-}
-.feature {
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:20px;
-  background:white;
-}
-.feature .num {
-  font-size:10px;
-  color:var(--gold);
-  font-weight:900;
-  letter-spacing:1px;
-}
-.feature h3 {
-  font-size:15px;
-  margin:10px 0 5px;
-}
-.feature p {
-  font-size:12px;
-  color:var(--muted);
-  margin:0;
-}
-
-.steps {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:22px;
-  margin-top:28px;
-}
-.step {
-  border-top:2px solid var(--gold);
-  padding-top:15px;
-}
-.step b { font-size:13px; }
-.step p {
-  font-size:12px;
-  color:var(--muted);
-}
-
-.pricing {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:14px;
-  margin-top:28px;
-  align-items:stretch;
-}
-.plan {
-  border:1px solid var(--line);
-  border-radius:13px;
-  padding:22px;
-  background:white;
-  display:flex;
-  flex-direction:column;
-}
-.plan.best {
-  background:#111827;
-  color:white;
-  border-color:#111827;
-}
-.plan-tag {
-  font-size:9px;
-  letter-spacing:1.4px;
-  font-weight:850;
-  color:var(--gold);
-}
-.plan h3 {
-  font-size:18px;
-  margin:8px 0;
-}
-.price {
-  font-size:34px;
-  font-weight:850;
-  letter-spacing:-1.5px;
-  margin:8px 0 0;
-}
-.once {
-  font-size:10px;
-  color:var(--muted);
-}
-.best .once { color:#aeb6c3; }
-
-.plan ul {
-  padding:0;
-  margin:18px 0 22px;
-  list-style:none;
-  flex:1;
-}
-.plan li {
-  font-size:12px;
-  padding:8px 0;
-  border-bottom:1px solid var(--line);
-}
-.best li {
-  border-color:#343c4a;
-  color:#e5e7eb;
-}
-.plan li:before {
-  content:'✓';
-  color:var(--gold);
-  font-weight:900;
-  margin-right:9px;
-}
-.plan .btn { width:100%; }
-.best .btn {
-  background:var(--gold);
-  color:#111827;
-}
-
-.pricing-note {
-  font-size:11px;
-  color:var(--muted);
-  margin-top:15px;
-}
-
-.faq {
-  max-width:760px;
-  margin-top:24px;
-}
-.faq details {
-  padding:15px 0;
-  border-bottom:1px solid var(--line);
-}
-.faq summary {
-  font-size:13px;
-  font-weight:800;
-  cursor:pointer;
-}
-.faq p {
-  font-size:12px;
-  color:var(--muted);
-  margin:9px 0 0;
-}
-
-.contact {
-  background:#111827;
-  color:white;
-  padding:42px;
-  border-radius:14px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:24px;
-}
-.contact h2 {
-  margin:0;
-  font-size:28px;
-}
-.contact p {
-  color:#c6ccd5;
-  font-size:13px;
-  margin:7px 0 0;
-}
-
-footer {
-  background:#0b1220;
-  color:#9ca3af;
-  text-align:center;
-  padding:28px 16px;
-  font-size:11px;
-}
-footer b { color:white; }
-
-.modal {
-  position:fixed;
-  inset:0;
-  background:rgba(10,15,25,.65);
-  display:none;
-  align-items:center;
-  justify-content:center;
-  padding:16px;
-  z-index:30;
-}
-.modal.show { display:flex; }
-.modalbox {
-  width:min(460px,100%);
-  max-height:90vh;
-  overflow:auto;
-  background:white;
-  border-radius:14px;
-  padding:22px;
-}
-.modalbox h3 {
-  margin:0 0 5px;
-  font-size:21px;
-}
-.modalbox p {
-  font-size:12px;
-  color:var(--muted);
-}
-.tabs {
-  display:flex;
-  gap:6px;
-  margin:16px 0;
-}
-.tabs button {
-  flex:1;
-  border:1px solid var(--line);
-  background:white;
-  padding:9px 5px;
-  border-radius:7px;
-  font-size:11px;
-  font-weight:800;
-}
-.tabs button.active {
-  background:var(--ink);
-  color:white;
-}
-.payview { display:none; }
-.payview.active { display:block; }
-.paybox {
-  background:var(--soft);
-  border:1px solid var(--line);
-  padding:14px;
-  border-radius:9px;
-  font-size:12px;
-  line-height:1.8;
-  overflow-wrap:anywhere;
-}
-.payview .btn {
-  width:100%;
-  margin-top:12px;
-}
-.alert {
-  font-size:10px!important;
-  color:#946b25!important;
-}
-.close {
-  width:100%;
-  margin-top:12px;
-}
-
-@media(max-width:760px) {
-  .links { display:none; }
-  .nav { height:64px; }
-  .hero { padding:58px 0; }
-  .features { grid-template-columns:repeat(2,1fr); }
-  .pricing { grid-template-columns:1fr; }
-  .steps {
-    grid-template-columns:1fr;
-    gap:12px;
-  }
-  .contact {
-    padding:27px;
-    display:block;
-  }
-  .contact .btn { margin-top:18px; }
-  .section { padding:50px 0; }
-}
-
-@media(max-width:420px) {
-  .wrap { width:calc(100% - 30px); }
-  .nav { padding:0 15px; }
-  .navright { gap:7px; }
-  .currency button { padding:6px 8px; }
-  .nav .btn { padding:9px 11px; }
-  .features { grid-template-columns:1fr; }
-  .hero h1 { letter-spacing:-1.4px; }
-}
-
-#why-four .feature { height:100%; }
-#why-four .contact { margin-top:34px; }
 </style>
 </head>
 
@@ -459,9 +211,7 @@ footer b { color:white; }
 </div>
 
 <header class="nav">
-  <a class="logo" href="#home">
-    FOUR<span>.</span><small>EMBEDDED</small>
-  </a>
+  <a class="logo" href="#home">FOUR<span>.</span><small>EMBEDDED</small></a>
 
   <div class="navright">
     <nav class="links">
@@ -487,9 +237,15 @@ footer b { color:white; }
 <section class="hero">
   <div class="wrap">
     <div class="hero-inner">
-      <div class="eyebrow">YOUR TRADING PARTNER</div>
-      <h1>Trade with a plan.<br><span>Stop when you should.</span></h1>
-      <p>FOUR helps MT5 traders stay disciplined with trading limits, cooldowns, risk controls and a clear trading journal.</p>
+      <div class="eyebrow">YOUR MT5 TRADING DISCIPLINE PARTNER</div>
+
+      <h1>Trade with a plan.<br><span>Let FOUR enforce your rules.</span></h1>
+
+      <p>
+        The FOUR Expert Advisor runs inside MetaTrader 5 and applies
+        the trading limits you configure. It can block new entries
+        when your rules say it is time to pause or stop.
+      </p>
 
       <div class="actions">
         <a class="btn gold" href="#pricing">View packages</a>
@@ -497,12 +253,20 @@ footer b { color:white; }
         <a class="btn outline" href="referral/referrals/">Customer / Recruiter Login</a>
       </div>
 
-      <div class="hero-note">MT5-focused tools · Once-off packages · No profit promises</div>
+      <div class="hero-note">
+        MT5-focused tools · Trading discipline · Risk management
+      </div>
+
+      <div class="hero-note hero-distinction">
+        Important: The website provides product information and account access.
+        Trading restrictions are applied by the FOUR EA inside MT5 while it
+        is running and configured correctly.
+      </div>
     </div>
   </div>
 </section>
 
-<!-- THE OLD "WHAT FOUR DOES" SECTION HAS BEEN REMOVED -->
+<!-- The old WHAT FOUR DOES section has been removed. -->
 
 <section class="section alt" id="why-four">
   <div class="wrap">
@@ -512,17 +276,17 @@ footer b { color:white; }
 
     <p class="intro">
       Trading problems are often not caused by a lack of strategies.
-      They happen when rules are abandoned under pressure.
-      FOUR brings your limits, trading routine and review process
-      into one MT5-focused workspace.
+      They happen when rules are abandoned under pressure. FOUR is an
+      MT5 Expert Advisor designed to enforce configured trading limits
+      and bring your trading routine and review process into one workspace.
     </p>
 
     <div class="features">
 
       <article class="feature">
         <div class="num">01 · OVERTRADING</div>
-        <h3>One trade at a time</h3>
-        <p>Use a one-position rule to prevent opening another trade while a position is still active.</p>
+        <h3>FOUR blocks extra trades</h3>
+        <p>The EA can block another entry while a position is still active, according to the one-trade-at-a-time rule.</p>
       </article>
 
       <article class="feature">
@@ -539,8 +303,8 @@ footer b { color:white; }
 
       <article class="feature">
         <div class="num">04 · DAILY LIMITS</div>
-        <h3>Know when to stop</h3>
-        <p>Set daily profit and loss thresholds and use lockout rules when a threshold is reached.</p>
+        <h3>FOUR stops new trades</h3>
+        <p>When a configured daily profit or loss limit is reached, the EA locks further trading according to its settings.</p>
       </article>
 
       <article class="feature">
@@ -558,7 +322,6 @@ footer b { color:white; }
     </div>
 
     <div style="margin-top:42px">
-
       <div class="kicker">A MORE COMPLETE TRADING WORKSPACE</div>
       <h2>Tools for planning, protection and review.</h2>
 
@@ -649,10 +412,10 @@ footer b { color:white; }
     </div>
 
     <p class="pricing-note">
-      Important: Features depend on the selected package, EA version, configuration,
-      broker and platform environment. Confirm the exact feature set before purchase.
-      FOUR is a trading discipline and risk-management tool; it does not guarantee
-      profits or prevent all losses.
+      Important: Features depend on the selected package, EA version,
+      configuration, broker and platform environment. Confirm the exact
+      feature set before purchase. FOUR is a trading discipline and
+      risk-management tool; it does not guarantee profits or prevent all losses.
     </p>
 
   </div>
@@ -800,7 +563,7 @@ footer b { color:white; }
 
 <footer>
   <b>FOUR — EMBEDDED</b><br>
-  WhatsApp: +27 70 690 8553 &nbsp;|&nbsp; fourembedded@gmail.com
+  WhatsApp: +27 70 690 8553
   <br><br>
   Trading involves substantial risk. FOUR does not guarantee profits or prevent all losses.
   Review product terms and compatibility before purchase.
@@ -826,15 +589,11 @@ footer b { color:white; }
     <div class="payview" id="viewBank">
       <div class="paybox">
         <b>Bank transfer — South Africa</b><br>
-        Bank: Capitec Bank<br>
-        Account name: FOUR EMBEDDED (SIZWE M)<br>
-        Account number: 2557076496<br>
-        Branch code: 470010<br>
-        SWIFT/BIC: CABLZAJJ<br>
+        Please contact FOUR for bank transfer details.<br>
         Reference: <span id="reference">FOUR-BUNDLE</span><br>
         Amount: <b id="amount">R4,999</b>
       </div>
-      <p class="alert">Verify bank details and confirm that funds have cleared before product delivery.</p>
+      <p class="alert">Confirm payment details directly with FOUR before making a transfer.</p>
     </div>
 
     <div class="payview" id="viewIntl">
@@ -877,7 +636,6 @@ const products = {
 };
 
 let currency = 'ZAR';
-let selected = 'bundle';
 
 function fmt(n,c=currency) {
   return c === 'USD'
@@ -897,8 +655,6 @@ function setCurrency(c) {
 }
 
 function payFor(key) {
-  selected = key;
-
   const p = products[key];
 
   document.getElementById('payTitle').textContent = p.name;
@@ -917,13 +673,12 @@ function payFor(key) {
 
 function showTab(t) {
   ['card','bank','intl'].forEach(x => {
-    document.getElementById(
-      'view' + (x === 'intl' ? 'Intl' : x[0].toUpperCase() + x.slice(1))
-    ).classList.toggle('active',x === t);
+    const suffix = x === 'intl'
+      ? 'Intl'
+      : x[0].toUpperCase() + x.slice(1);
 
-    document.getElementById(
-      'tab' + (x === 'intl' ? 'Intl' : x[0].toUpperCase() + x.slice(1))
-    ).classList.toggle('active',x === t);
+    document.getElementById('view' + suffix).classList.toggle('active',x === t);
+    document.getElementById('tab' + suffix).classList.toggle('active',x === t);
   });
 }
 
@@ -951,7 +706,7 @@ document.addEventListener('keydown',e => {
       localStorage.setItem('four_referral_code',code);
     }
   } catch (e) {
-    // Storage may be disabled; signup will still work without attribution.
+    // Storage may be disabled; signup can still work without attribution.
   }
 })();
 </script>
