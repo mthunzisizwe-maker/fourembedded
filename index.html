@@ -34,7 +34,7 @@ button{font:inherit;cursor:pointer}
 .gold{background:#e5b957;color:#18243b}
 .outline{background:white;border:1px solid #b9c9dc;color:#183b66}
 .hero{background:radial-gradient(ellipse at 82% 15%,rgba(31,151,151,.32),transparent 38%),linear-gradient(120deg,#101b3c 0%,#173b68 58%,#155e68 100%);color:white;padding:76px 0 70px}
-.hero-inner{max-width:760px}
+.hero-inner{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:42px;align-items:center}
 .eyebrow{font-size:10px;letter-spacing:2px;font-weight:800;color:#f0c96c}
 .hero h1{font-size:clamp(38px,6vw,64px);line-height:1.04;letter-spacing:-2px;margin:16px 0}
 .hero h1 span{color:#f0c96c}
@@ -42,6 +42,15 @@ button{font:inherit;cursor:pointer}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}
 .hero-note{font-size:11px;color:#9ca3af;margin-top:17px}
 .hero-distinction{max-width:650px;padding:12px 15px;border-left:3px solid #e5b957;background:rgba(255,255,255,.08);border-radius:0 8px 8px 0;color:#e2eaf4;line-height:1.6}
+.did-you-know{border:1px solid rgba(240,201,108,.42);background:rgba(255,255,255,.09);border-radius:14px;padding:24px 26px;box-shadow:0 14px 34px rgba(0,0,0,.12)}
+.did-you-know .kicker{color:#f0c96c}
+.did-you-know h2{font-size:27px;line-height:1.15;margin:8px 0 15px;color:white}
+.did-you-know ul{list-style:none;padding:0;margin:0}
+.did-you-know li{position:relative;padding:10px 0 10px 22px;border-bottom:1px solid rgba(255,255,255,.13);font-size:13px;color:#e2eaf4}
+.did-you-know li:last-child{border-bottom:0}
+.did-you-know li:before{content:"›";position:absolute;left:2px;top:7px;color:#f0c96c;font-size:22px;font-weight:900}
+.did-you-know strong{color:#fff}
+.did-you-know .small-note{font-size:10px;color:#b9c5d3;margin:12px 0 0}
 .section{padding:66px 0}
 .section.alt{background:linear-gradient(180deg,#f1f6fb,#f8fafc)}
 .kicker{font-size:10px;font-weight:850;letter-spacing:2px;color:#b88732}
@@ -108,6 +117,8 @@ footer b{color:white}
 .links{display:none}
 .nav{height:64px}
 .hero{padding:58px 0}
+.hero-inner{grid-template-columns:1fr;gap:30px}
+.did-you-know{max-width:650px}
 .features{grid-template-columns:repeat(2,1fr)}
 .pricing{grid-template-columns:1fr}
 .plan.best{transform:none}
@@ -157,6 +168,8 @@ footer b{color:white}
 <section class="hero">
 <div class="wrap">
 <div class="hero-inner">
+
+<div class="hero-copy">
 <div class="eyebrow">YOUR MT5 TRADING DISCIPLINE PARTNER</div>
 <h1>Trade with a plan.<br><span>Let FOUR enforce your rules.</span></h1>
 <p>The FOUR Expert Advisor runs inside MetaTrader 5 and applies the trading limits you configure — helping stop new trades when your rules say it is time to pause or stop.</p>
@@ -168,6 +181,19 @@ footer b{color:white}
 </div>
 <div class="hero-note">MT5-focused tools · Once-off packages · No profit promises</div>
 </div>
+
+<aside class="did-you-know">
+<div class="kicker">DID YOU KNOW?</div>
+<h2>FOUR is building more opportunities for traders.</h2>
+<ul>
+<li><strong>Trading stations:</strong> FOUR aims to help traders set up their own dedicated trading stations, including workspace planning, technology and MT5 setup.</li>
+<li><strong>FOUR Trading Room:</strong> FOUR is developing its own trading room for selected traders.</li>
+<li><strong>Portfolio opportunities:</strong> Eligible traders may be considered for allocated capital to manage designated portfolios under agreed risk limits.</li>
+<li><strong>Risk-first process:</strong> Participation may include applications, evaluations, drawdown limits, monitoring and performance reviews.</li>
+</ul>
+<p class="small-note">These initiatives are subject to launch, availability, eligibility and separate written terms. Capital allocation is discretionary and not guaranteed. Trading involves risk; no profits or income are promised.</p>
+</aside>
+
 </div>
 </div>
 </section>
