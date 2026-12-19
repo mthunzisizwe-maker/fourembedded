@@ -1,374 +1,146 @@
 
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FOUR — EMBEDDED Referral Portal</title>
-
-<link rel="stylesheet" href="style.css">
-
-<!-- Load scripts in the correct order -->
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="../../config.js"></script>
-<script defer src="app.js"></script>
-
-</head>
-<body>
-
-<div style="padding:10px 16px;background:#111827;color:#fff;font:13px Arial,sans-serif">
-<a href="../../" style="color:#d5b879;text-decoration:none;font-weight:700">← FOUR — EMBEDDED main website</a>
-</div>
-
-<header>
-<div class="brand">FOUR <i>—</i> EMBEDDED</div>
-<span>REFERRAL & REWARDS PORTAL</span>
-</header>
-
-<main>
-
-<section id="login" class="panel narrow">
-<p class="eyebrow">Secure access</p>
-<h1>Referral portal</h1>
-<p class="muted">Sign in to manage your invitations, referrals and rewards.</p>
-
-<form id="loginForm">
-<label>Email<input id="email" type="email" autocomplete="username" required></label>
-<label>Password<input id="password" type="password" autocomplete="current-password" required></label>
-<button type="submit">Sign in</button>
-<p id="loginMsg" class="message"></p>
-</form>
-
-<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
-
-<p class="eyebrow">New customer?</p>
-<h2>Create your account</h2>
-
-<form id="signupForm">
-<label>Your name<input id="signupName" required maxlength="100"></label>
-<label>Email<input id="signupEmail" type="email" required></label>
-<label>Password (minimum 10 characters)<input id="signupPassword" type="password" minlength="10" required></label>
-<button type="submit" class="outline">Create account</button>
-<p id="signupMsg" class="message"></p>
-</form>
-</section>
-
-<section id="app" hidden>
-
-<div class="top">
-<div>
-<p class="eyebrow">FOUR — EMBEDDED partner portal</p>
-<h1 id="welcome">Dashboard</h1>
-<p id="role" class="muted"></p>
-</div>
-<div class="top-actions">
-<span id="accountBadge" class="pill">Account</span>
-<button class="outline" id="logout" type="button">Sign out</button>
-</div>
-</div>
-
-<!-- RECRUITER DASHBOARD -->
-
-<section id="recruiter" hidden>
-
-<div class="goldbox">
-<p class="eyebrow">Your referral opportunity</p>
-<h2>Invite clients. Earn 40% on every paid sale.</h2>
-<p class="muted">Your commission is earned only after FOUR confirms that the customer's payment has arrived. Pending and cancelled sales do not earn commission.</p>
-</div>
-
-<div class="stats" id="recruiterStats"></div>
-
-<div class="panel">
-<div class="section-title">
-<div>
-<p class="eyebrow">Your personal referral link</p>
-<h2>Copy your link and start inviting</h2>
-</div>
-<span class="pill">40% commission</span>
-</div>
-
-<div class="copyrow">
-<input id="myLink" readonly aria-label="Your referral link">
-<button id="copy" type="button">Copy link</button>
-<button class="outline" id="share" type="button">Share</button>
-</div>
-
-<p id="copyMsg" class="message"></p>
-<p class="hint">Your referral code is <strong id="myCode"></strong>. Keep sharing the same link.</p>
-</div>
-
-<div class="panel">
-<p class="eyebrow">How to promote FOUR</p>
-<h2>Turn invitations into rewards</h2>
-
-<div class="steps">
-<div class="feature">
-<span class="stepnum">01 / INVITE</span>
-<h3>Share your link</h3>
-<p>Send your personal link to clients, friends and business contacts.</p>
-</div>
-
-<div class="feature">
-<span class="stepnum">02 / REGISTER</span>
-<h3>They sign up</h3>
-<p>New customers register using your link and are connected to your recruiter account.</p>
-</div>
-
-<div class="feature">
-<span class="stepnum">03 / EARN</span>
-<h3>Receive 40%</h3>
-<p>When FOUR confirms payment, 40% of the eligible sale amount becomes payable commission.</p>
-</div>
-</div>
-</div>
-
-<div class="grid2">
-
-<div class="panel">
-<p class="eyebrow">Your network</p>
-<h2>Invited clients</h2>
-<p class="muted">Customers who registered using your referral link.</p>
-
-<div class="scroll">
-<table>
-<thead>
-<tr>
-<th>Client</th>
-<th>Joined</th>
-<th>Paid sales</th>
-<th>Commission earned</th>
-</tr>
-</thead>
-<tbody id="myRows"></tbody>
-</table>
-</div>
-<p id="networkMsg" class="hint"></p>
-</div>
-
-<div class="panel">
-<p class="eyebrow">Your promotion toolkit</p>
-<h2>Message to send</h2>
-
-<textarea id="promoText" rows="7" readonly style="width:100%;padding:13px;background:#0c0e10;border:1px solid #3b4247;color:var(--txt);font:14px/1.6 Arial;border-radius:3px"></textarea>
-
-<div class="top-actions" style="margin-top:10px">
-<button id="copyPromo" type="button">Copy invitation message</button>
-<a id="waShare" class="button outline" target="_blank" rel="noopener">Send on WhatsApp</a>
-</div>
-
-<p class="hint">Only paid sales earn commission. Pending sales are not included.</p>
-</div>
-
-</div>
-
-<div class="panel">
-<p class="eyebrow">Commission activity</p>
-<h2>Your sales and commission history</h2>
-
-<div class="scroll">
-<table>
-<thead>
-<tr>
-<th>Payment date</th>
-<th>Customer</th>
-<th>Sale value</th>
-<th>Your 40%</th>
-<th>Payment reference</th>
-<th>Payment status</th>
-<th>Commission status</th>
-</tr>
-</thead>
-<tbody id="commissionRows"></tbody>
-</table>
-</div>
-</div>
-
-</section>
-
-<!-- CUSTOMER DASHBOARD -->
-
-<section id="customer" hidden>
-
-<div class="goldbox">
-<p class="eyebrow">Welcome to FOUR — EMBEDDED</p>
-<h2>Your customer account is active.</h2>
-<p class="muted">This is your customer area. Your account is not currently a recruiter account.</p>
-</div>
-
-<div class="grid2">
-<div class="panel">
-<p class="eyebrow">Your account</p>
-<h2>Account details</h2>
-<p id="customerEmail" class="muted"></p>
-<p id="customerJoined" class="hint"></p>
-</div>
-
-<div class="panel">
-<p class="eyebrow">Want to promote FOUR?</p>
-<h2>Become a recruiter</h2>
-<p class="muted">Ask the FOUR administrator to activate a recruiter profile for you.</p>
-<p class="hint">Approved recruiters earn 40% of eligible paid sales attributed to them.</p>
-</div>
-</div>
-
-</section>
-
-<!-- ADMIN DASHBOARD -->
-
-<section id="admin" hidden>
-
-<div class="goldbox">
-<p class="eyebrow">Administrator workspace</p>
-<h2>Manage recruiters, customers and commissions.</h2>
-<p class="muted">Recruiter commission is 40% of each paid eligible sale. You control payment confirmation and commission transfers.</p>
-</div>
-
-<div class="stats" id="adminStats"></div>
-
-<div class="panel">
-<p class="eyebrow">Recruiter management</p>
-<h2>Create recruiter account</h2>
-
-<form id="createForm" class="form">
-<label>Full name<input id="newName" required></label>
-<label>Email<input id="newEmail" type="email" required></label>
-<label>Temporary password (minimum 10 characters)<input id="newPassword" type="password" minlength="10" required></label>
-<label>Commission rate<input value="40% per paid sale" disabled></label>
-<button type="submit">Create recruiter</button>
-</form>
-<p id="createMsg" class="message"></p>
-</div>
-
-<div class="panel">
-<p class="eyebrow">Recruiter network</p>
-<h2>Active and suspended recruiters</h2>
-
-<div class="scroll">
-<table>
-<thead>
-<tr>
-<th>Recruiter</th>
-<th>Referral code</th>
-<th>Clients</th>
-<th>Paid sales</th>
-<th>Commission</th>
-<th>Status</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody id="recruiterRows"></tbody>
-</table>
-</div>
-</div>
-
-<div class="panel">
-<p class="eyebrow">Customer promotion</p>
-<h2>Promote an invited client to recruiter</h2>
-<p class="muted">Select a customer to activate their recruiter account and generate a personal referral code.</p>
-
-<form id="promoteForm" class="form">
-<label>Customer<select id="promoteCustomer" required></select></label>
-<label>Commission rate<input value="40%" disabled></label>
-<button type="submit">Promote to recruiter</button>
-</form>
-<p id="promoteMsg" class="message"></p>
-</div>
-
-<div class="panel">
-<p class="eyebrow">Customer records</p>
-<h2>All customers</h2>
-
-<div class="scroll">
-<table>
-<thead>
-<tr>
-<th>Customer</th>
-<th>Email</th>
-<th>Referred by</th>
-<th>Joined</th>
-<th>Role</th>
-</tr>
-</thead>
-<tbody id="customerRows"></tbody>
-</table>
-</div>
-
-<button class="outline" id="csv" type="button" style="margin-top:12px">Export customers CSV</button>
-</div>
-
-<!-- RECORD PENDING SALE -->
-
-<div class="panel">
-<p class="eyebrow">New sale registration</p>
-<h2>Record a pending sale</h2>
-
-<p class="muted">Record the sale details first. This does not confirm that payment has arrived and does not create commission.</p>
-
-<form id="saleForm" class="form">
-
-<label>Referred customer
-<select id="saleCustomer" required></select>
-</label>
-
-<label>Product / package
-<input id="product" required>
-</label>
-
-<label>Sale amount (ZAR)
-<input id="amount" type="number" min=".01" step=".01" required>
-</label>
-
-<label>Payment reference (optional)
-<input id="reference">
-</label>
-
-<button type="submit">Record pending sale</button>
-</form>
-
-<p id="saleMsg" class="message"></p>
-</div>
-
-<!-- PAYMENT AND COMMISSION LEDGER -->
-
-<div class="panel">
-<p class="eyebrow">Payment control centre</p>
-<h2>Sales and commission ledger</h2>
-
-<p class="muted">Review every sale below. Confirm payment only after checking your bank or payment provider. Mark commission paid only after the transfer is completed.</p>
-
-<div class="scroll">
-<table>
-<thead>
-<tr>
-<th>Date</th>
-<th>Customer</th>
-<th>Recruiter</th>
-<th>Product</th>
-<th>Sale value</th>
-<th>40% commission</th>
-<th>Payment status</th>
-<th>Commission status</th>
-<th>Payment reference</th>
-<th>Commission transfer reference</th>
-<th>Admin action</th>
-</tr>
-</thead>
-<tbody id="adminSalesRows"></tbody>
-</table>
-</div>
-</div>
-
-</section>
-
-</section>
-
-</main>
-
-<footer>
-© <span id="year"></span> FOUR — EMBEDDED
-<span>REFERRAL PARTNER PORTAL</span>
-</footer>
-
-</body>
-</html>
+-- FOUR EMBEDDED ADMIN CONTROL CENTRE
+-- Step 1: Payment and commission management
+
+begin;
+
+-- Add payment and commission tracking
+alter table public.purchases
+  add column if not exists payment_status text
+    not null default 'pending',
+  add column if not exists commission_status text
+    not null default 'unpaid',
+  add column if not exists payment_confirmed_at timestamptz,
+  add column if not exists commission_paid_at timestamptz,
+  add column if not exists commission_transfer_reference text,
+  add column if not exists updated_at timestamptz
+    not null default now();
+
+-- Validate allowed statuses
+alter table public.purchases
+  drop constraint if exists purchases_payment_status_check;
+
+alter table public.purchases
+  add constraint purchases_payment_status_check
+  check (payment_status in ('pending','paid','cancelled','refunded'));
+
+alter table public.purchases
+  drop constraint if exists purchases_commission_status_check;
+
+alter table public.purchases
+  add constraint purchases_commission_status_check
+  check (commission_status in ('unpaid','paid','void'));
+
+-- Preserve existing recorded sales as paid
+update public.purchases
+set payment_status = 'paid',
+    payment_confirmed_at = coalesce(confirmed_at, created_at),
+    commission_status = 'unpaid'
+where payment_status = 'pending'
+  and confirmed_at is not null;
+
+-- Calculate commission only when payment is confirmed
+create or replace function public.manage_purchase_commission()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  rate numeric;
+begin
+  new.updated_at := now();
+
+  if new.payment_status = 'paid' then
+
+    select commission_value
+    into rate
+    from public.profiles
+    where id = new.recruiter_id
+      and role = 'recruiter';
+
+    new.commission_zar :=
+      round(new.amount_zar * coalesce(rate, 40) / 100, 2);
+
+    if new.payment_confirmed_at is null then
+      new.payment_confirmed_at := now();
+    end if;
+
+    if new.commission_status = 'void' then
+      new.commission_zar := 0;
+    end if;
+
+  else
+    new.commission_zar := 0;
+    new.commission_status := 'void';
+    new.payment_confirmed_at := null;
+  end if;
+
+  if new.commission_status = 'paid'
+     and new.commission_paid_at is null then
+    new.commission_paid_at := now();
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists purchase_commission on public.purchases;
+drop trigger if exists purchase_commission_manage on public.purchases;
+
+create trigger purchase_commission_manage
+before insert or update on public.purchases
+for each row
+execute function public.manage_purchase_commission();
+
+-- Admin permissions for sales management
+grant select, insert, update, delete
+on public.purchases to authenticated;
+
+grant select, update
+on public.profiles to authenticated;
+
+-- Keep security enabled
+alter table public.profiles enable row level security;
+alter table public.purchases enable row level security;
+
+-- Admin can manage all sales
+drop policy if exists purchase_admin_manage on public.purchases;
+
+create policy purchase_admin_manage
+on public.purchases
+for all
+to authenticated
+using (public.is_admin())
+with check (public.is_admin());
+
+-- Recruiters can only read their own sales
+drop policy if exists purchase_recruiter_read on public.purchases;
+
+create policy purchase_recruiter_read
+on public.purchases
+for select
+to authenticated
+using (recruiter_id = auth.uid());
+
+-- Admin can update customer and recruiter profiles
+drop policy if exists profile_admin_update on public.profiles;
+
+create policy profile_admin_update
+on public.profiles
+for update
+to authenticated
+using (public.is_admin())
+with check (public.is_admin());
+
+-- Useful indexes
+create index if not exists purchases_payment_status_idx
+on public.purchases(payment_status);
+
+create index if not exists purchases_commission_status_idx
+on public.purchases(commission_status);
+
+create index if not exists profiles_role_active_idx
+on public.profiles(role, is_active);
+
+commit;
