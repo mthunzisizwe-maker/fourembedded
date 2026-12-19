@@ -110,6 +110,11 @@ async function start() {
 
   if (incomingRef && /^[A-Za-z0-9_-]{3,40}$/.test(incomingRef)) {
     localStorage.setItem("four_referral_code", incomingRef);
+
+    const referralInput = $("signupReferralCode");
+    if (referralInput) {
+      referralInput.value = incomingRef;
+    }
   }
 
   if (!url || !key || url.includes("YOUR-PROJECT")) {
@@ -663,16 +668,38 @@ async function recruiterLoad() {
 }
 
 /* =========================================================
-   CUSTOMER SIGNUP
+   CUSTOMER SIGNUP — UPDATED REFERRAL CODE HANDLING
    ========================================================= */
 
 $("signupForm").addEventListener("submit", async event => {
   event.preventDefault();
 
+  if (!sb) {
+    msg("signupMsg", "The portal is still loading. Please try again.", true);
+    return;
+  }
+
   msg("signupMsg", "Creating your account...");
 
-  const referralCode =
-    localStorage.getItem("four_referral_code") || null;
+  // Read the manually entered code, if the input exists.
+  const typedCode = $("signupReferralCode")
+    ? $("signupReferralCode").value.trim()
+    : "";
+
+  // Read the code captured from a recruiter's referral link.
+  const savedCode =
+    localStorage.getItem("four_referral_code") || "";
+
+  // Manual entry takes priority over the saved link code.
+  const referralCode = typedCode || savedCode || null;
+
+  if (
+    referralCode &&
+    !/^[A-Za-z0-9_-]{3,40}$/.test(referralCode)
+  ) {
+    msg("signupMsg", "Please enter a valid referral code.", true);
+    return;
+  }
 
   const { data, error } = await sb.auth.signUp({
     email: $("signupEmail").value.trim(),
@@ -691,6 +718,9 @@ $("signupForm").addEventListener("submit", async event => {
     return;
   }
 
+  // Clear the old referral code only after successful signup.
+  localStorage.removeItem("four_referral_code");
+
   $("signupForm").reset();
 
   msg(
@@ -707,6 +737,11 @@ $("signupForm").addEventListener("submit", async event => {
 
 $("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
+
+  if (!sb) {
+    msg("loginMsg", "The portal is still loading. Please try again.", true);
+    return;
+  }
 
   msg("loginMsg", "Signing in...");
 
