@@ -1,73 +1,64 @@
 
+/* =========================================================
+   FOUR — EMBEDDED REFERRAL PORTAL
+   Admin, recruiter and customer management
+   ========================================================= */
+
 const cfg = window.FOUR_CONFIG || {};
 const url = cfg.SUPABASE_URL;
 const key = cfg.SUPABASE_ANON_KEY;
 
 const $ = id => document.getElementById(id);
 
-const cash = n => "R" + Number(n || 0).toLocaleString("en-ZA", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2
-});
-
-const day = d => d ? new Date(d).toLocaleDateString("en-ZA") : "—";
-
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#39;"
-}[c]));
-
-let sb, user, profile;
+let sb;
+let user;
+let profile;
 let customers = [];
-let sales = [];
 let recruiters = [];
+let sales = [];
 
-const site = location.origin +
-  location.pathname.replace(/referrals\/?$/, "");
-
-const incomingRef = new URLSearchParams(location.search).get("ref");
-
-if (incomingRef && /^[A-Za-z0-9_-]{3,40}$/.test(incomingRef)) {
-  localStorage.setItem("four_referral_code", incomingRef);
-}
+const SITE_URL =
+  "https://mthunzisizwe-maker.github.io/fourembedded/referral/referrals/";
 
 const referralLink = code =>
-  site + "?ref=" + encodeURIComponent(code || "");
+  SITE_URL + "?ref=" + encodeURIComponent(code || "");
 
-const codeFor = () =>
-  "FOUR" + Math.random().toString(36).slice(2, 10).toUpperCase();
+const cash = value =>
+  "R" + Number(value || 0).toLocaleString("en-ZA", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
 
-const isPaid = p => p.payment_status === "paid";
+const day = value =>
+  value ? new Date(value).toLocaleDateString("en-ZA") : "—";
 
-const earnsCommission = p =>
-  isPaid(p) &&
-  ["payable", "paid"].includes(p.commission_status);
+const dateTime = value =>
+  value ? new Date(value).toLocaleString("en-ZA") : "—";
 
-function paymentLabel(p) {
-  return String(p.payment_status || "pending").toUpperCase();
+const esc = value =>
+  String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[character]));
+
+function msg(id, message, bad = false) {
+  const element = $(id);
+  if (!element) return;
+
+  element.textContent = message;
+  element.className = bad ? "message bad" : "message";
 }
 
-function commissionLabel(p) {
-  return String(p.commission_status || "unpaid").toUpperCase();
-}
-
-function msg(id, text, bad = false) {
-  const el = $(id);
-  if (!el) return;
-
-  el.textContent = text;
-  el.className = bad ? "message bad" : "message";
-}
-
-function stat(name, value, sub = "") {
-  return `<div class="stat">
-    <small>${esc(name)}</small>
-    <b>${value}</b>
-    ${sub ? `<em>${esc(sub)}</em>` : ""}
-  </div>`;
+function stat(name, value) {
+  return `
+    <div class="stat">
+      <small>${esc(name)}</small>
+      <b>${value}</b>
+    </div>
+  `;
 }
 
 function showLogin() {
@@ -75,13 +66,56 @@ function showLogin() {
   $("app").hidden = true;
 }
 
+function showApplication() {
+  $("login").hidden = true;
+  $("app").hidden = false;
+}
+
+function makeReferralCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "FOUR";
+
+  for (let i = 0; i < 8; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+
+  return code;
+}
+
+async function getUniqueReferralCode() {
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const code = makeReferralCode();
+
+    const { data, error } = await sb
+      .from("profiles")
+      .select("id")
+      .eq("referral_code", code)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!data) return code;
+  }
+
+  throw new Error("Could not generate a unique referral code. Please try again.");
+}
+
+/* =========================================================
+   STARTUP AND LOGIN
+   ========================================================= */
+
 async function start() {
   $("year").textContent = new Date().getFullYear();
+
+  const incomingRef = new URLSearchParams(location.search).get("ref");
+
+  if (incomingRef && /^[A-Za-z0-9_-]{3,40}$/.test(incomingRef)) {
+    localStorage.setItem("four_referral_code", incomingRef);
+  }
 
   if (!url || !key || url.includes("YOUR-PROJECT")) {
     msg(
       "loginMsg",
-      "Configure config.js with your Supabase project URL and public anon key.",
+      "Your Supabase configuration is missing. Please check config.js.",
       true
     );
     return;
@@ -102,88 +136,428 @@ async function start() {
   }
 
   if (data.session) {
-    await load(data.session.user);
-  } else {
-    showLogin();
+    await loadAccount(data.session.user);
   }
 
-  sb.auth.onAuthStateChange((_event, session) => {
+  sb.auth.onAuthStateChange((event, session) => {
     if (session) {
-      setTimeout(() => load(session.user), 0);
+      setTimeout(() => loadAccount(session.user), 0);
     } else {
+      user = null;
+      profile = null;
       showLogin();
     }
   });
 }
 
-async function load(u) {
-  user = u;
+async function loadAccount(account) {
+  user = account;
 
-  const { data: p, error } = await sb
+  const { data, error } = await sb
     .from("profiles")
     .select("*")
-    .eq("id", u.id)
-    .maybeSingle();
+    .eq("id", account.id)
+    .single();
 
-  if (error || !p) {
+  if (error || !data) {
     showLogin();
     msg(
       "loginMsg",
-      error
-        ? "Could not load profile: " + error.message
-        : "Your FOUR profile has not been created. Contact administration.",
+      error?.message || "Your profile could not be found. Contact administration.",
       true
     );
     return;
   }
 
-  profile = p;
+  profile = data;
 
-  $("login").hidden = true;
-  $("app").hidden = false;
+  showApplication();
 
   $("welcome").textContent =
-    "Welcome, " + (p.full_name || u.email);
+    "Welcome, " + (profile.full_name || account.email);
 
-  $("role").textContent = p.role.toUpperCase() + " ACCOUNT";
-
+  $("role").textContent = String(profile.role || "CUSTOMER").toUpperCase();
   $("accountBadge").textContent =
-    p.is_active === false ? "SUSPENDED" : p.role.toUpperCase();
+    String(profile.role || "MEMBER").toUpperCase();
 
-  $("admin").hidden = p.role !== "admin";
-  $("recruiter").hidden = p.role !== "recruiter";
-  $("customer").hidden = p.role !== "customer";
+  $("customer").hidden = profile.role !== "customer";
+  $("recruiter").hidden = profile.role !== "recruiter";
+  $("admin").hidden = profile.role !== "admin";
 
-  if (!p.is_active && p.role !== "admin") {
-    $("recruiter").hidden = false;
-    $("recruiter").innerHTML =
-      "<div class='panel'><h2>Account suspended</h2><p>Contact FOUR administration.</p></div>";
+  if (profile.role === "admin") {
+    await adminLoad();
     return;
   }
 
-  if (p.role === "admin") {
-    await adminLoad();
-  } else if (p.role === "recruiter") {
+  if (profile.role === "recruiter") {
     await recruiterLoad();
-  } else {
-    customerLoad();
+    return;
+  }
+
+  if (profile.role === "customer") {
+    $("customerEmail").textContent = account.email || profile.email || "";
+    $("customerJoined").textContent =
+      "Member since: " + day(profile.created_at);
+
+    if (profile.is_active === false) {
+      $("customerJoined").textContent =
+        "Your account is currently suspended. Please contact administration.";
+    }
   }
 }
 
-function customerLoad() {
-  $("customerEmail").textContent =
-    user.email || profile.email || "";
+/* =========================================================
+   ADMIN DASHBOARD
+   ========================================================= */
 
-  $("customerJoined").textContent =
-    "Member since " + day(profile.created_at);
+async function adminLoad() {
+  msg("createMsg", "Loading administration data...");
+
+  const results = await Promise.all([
+    sb.from("profiles")
+      .select("*")
+      .eq("role", "recruiter")
+      .order("created_at", { ascending: false }),
+
+    sb.from("profiles")
+      .select("*")
+      .eq("role", "customer")
+      .order("created_at", { ascending: false }),
+
+    sb.from("purchases")
+      .select("*")
+      .order("created_at", { ascending: false })
+  ]);
+
+  const recruiterResult = results[0];
+  const customerResult = results[1];
+  const salesResult = results[2];
+
+  const errors = [
+    recruiterResult.error,
+    customerResult.error,
+    salesResult.error
+  ].filter(Boolean);
+
+  if (errors.length) {
+    msg(
+      "createMsg",
+      errors.map(error => error.message).join(" | "),
+      true
+    );
+    return;
+  }
+
+  recruiters = recruiterResult.data || [];
+  customers = customerResult.data || [];
+  sales = salesResult.data || [];
+
+  renderAdminStats();
+  renderRecruiters();
+  renderCustomers();
+  renderSaleOptions();
+  renderSales();
+
+  msg("createMsg", "");
 }
 
-// =====================================================
-// RECRUITER DASHBOARD
-// =====================================================
+function renderAdminStats() {
+  const paidSales = sales.filter(
+    sale => sale.payment_status === "paid"
+  );
+
+  const totalValue = paidSales.reduce(
+    (sum, sale) => sum + Number(sale.amount_zar || 0),
+    0
+  );
+
+  const totalCommission = paidSales.reduce(
+    (sum, sale) => sum + Number(sale.commission_zar || 0),
+    0
+  );
+
+  const pending = sales.filter(
+    sale => sale.payment_status === "pending"
+  ).length;
+
+  $("adminStats").innerHTML =
+    stat("Recruiters", recruiters.length) +
+    stat("Customers", customers.length) +
+    stat("Paid sales", paidSales.length) +
+    stat("Sales value", cash(totalValue)) +
+    stat("Commission generated", cash(totalCommission)) +
+    stat("Pending payments", pending);
+}
+
+/* =========================================================
+   RECRUITER MANAGEMENT
+   ========================================================= */
+
+function renderRecruiters() {
+  $("recruiterRows").innerHTML = recruiters.map(recruiter => {
+    const recruiterSales = sales.filter(
+      sale => sale.recruiter_id === recruiter.id
+    );
+
+    const paidSales = recruiterSales.filter(
+      sale => sale.payment_status === "paid"
+    );
+
+    const referredCustomers = customers.filter(
+      customer => customer.referred_by === recruiter.id
+    ).length;
+
+    const commission = paidSales.reduce(
+      (sum, sale) => sum + Number(sale.commission_zar || 0),
+      0
+    );
+
+    const active = recruiter.is_active !== false;
+
+    return `
+      <tr>
+        <td>
+          <strong>${esc(recruiter.full_name)}</strong><br>
+          ${esc(recruiter.email)}
+        </td>
+
+        <td>
+          <a href="${esc(referralLink(recruiter.referral_code))}"
+             target="_blank" rel="noopener">
+            ${esc(recruiter.referral_code || "No code")}
+          </a>
+        </td>
+
+        <td>${referredCustomers}</td>
+        <td>${paidSales.length}</td>
+        <td>${cash(commission)}</td>
+
+        <td class="${active ? "status" : "bad"}">
+          ${active ? "Active" : "Suspended"}
+        </td>
+
+        <td>
+          <button
+            type="button"
+            class="outline recruiter-toggle"
+            data-id="${esc(recruiter.id)}"
+            data-active="${active}">
+            ${active ? "Suspend" : "Activate"}
+          </button>
+
+          <button
+            type="button"
+            class="outline recruiter-edit"
+            data-id="${esc(recruiter.id)}">
+            Edit name
+          </button>
+
+          <button
+            type="button"
+            class="outline recruiter-demote"
+            data-id="${esc(recruiter.id)}">
+            Make customer
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join("") || `
+    <tr><td colspan="7">No recruiters found.</td></tr>
+  `;
+}
+
+/* =========================================================
+   CUSTOMER MANAGEMENT
+   ========================================================= */
+
+function renderCustomers() {
+  $("customerRows").innerHTML = customers.map(customer => {
+    const recruiter = recruiters.find(
+      item => item.id === customer.referred_by
+    );
+
+    const active = customer.is_active !== false;
+
+    return `
+      <tr>
+        <td>${esc(customer.full_name || "Customer")}</td>
+
+        <td>${esc(customer.email || "")}</td>
+
+        <td>${esc(recruiter?.full_name || "Direct / Not recorded")}</td>
+
+        <td>${day(customer.created_at)}</td>
+
+        <td>
+          <strong>${esc(customer.role)}</strong><br>
+
+          <span class="${active ? "status" : "bad"}">
+            ${active ? "Active" : "Suspended"}
+          </span>
+
+          <div class="button-row">
+            <button
+              type="button"
+              class="outline customer-edit"
+              data-id="${esc(customer.id)}">
+              Edit name
+            </button>
+
+            <button
+              type="button"
+              class="outline customer-toggle"
+              data-id="${esc(customer.id)}"
+              data-active="${active}">
+              ${active ? "Suspend" : "Activate"}
+            </button>
+
+            <button
+              type="button"
+              class="outline customer-promote"
+              data-id="${esc(customer.id)}">
+              Promote
+            </button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("") || `
+    <tr><td colspan="5">No customer accounts found.</td></tr>
+  `;
+}
+
+function renderSaleOptions() {
+  const referredCustomers = customers.filter(
+    customer => customer.referred_by
+  );
+
+  $("saleCustomer").innerHTML =
+    '<option value="">Select referred customer</option>' +
+    referredCustomers.map(customer => `
+      <option value="${esc(customer.id)}">
+        ${esc(customer.full_name || customer.email)}
+        — ${esc(customer.email)}
+      </option>
+    `).join("");
+
+  $("promoteCustomer").innerHTML =
+    '<option value="">Select customer</option>' +
+    customers.map(customer => `
+      <option value="${esc(customer.id)}">
+        ${esc(customer.full_name || customer.email)}
+        — ${esc(customer.email)}
+      </option>
+    `).join("");
+}
+
+/* =========================================================
+   SALES AND COMMISSION LEDGER
+   ========================================================= */
+
+function renderSales() {
+  $("adminSalesRows").innerHTML = sales.map(sale => {
+    const customer = customers.find(
+      item => item.id === sale.customer_id
+    );
+
+    const recruiter = recruiters.find(
+      item => item.id === sale.recruiter_id
+    );
+
+    const paymentStatus = sale.payment_status || "pending";
+    const commissionStatus = sale.commission_status || "unpaid";
+
+    let actions = "";
+
+    if (paymentStatus === "pending") {
+      actions = `
+        <button
+          type="button"
+          class="sale-action"
+          data-id="${esc(sale.id)}"
+          data-action="confirm">
+          Confirm payment
+        </button>
+
+        <button
+          type="button"
+          class="outline sale-action"
+          data-id="${esc(sale.id)}"
+          data-action="cancel">
+          Cancel
+        </button>
+      `;
+    }
+
+    if (paymentStatus === "paid") {
+      if (commissionStatus === "payable") {
+        actions += `
+          <button
+            type="button"
+            class="sale-action"
+            data-id="${esc(sale.id)}"
+            data-action="commission">
+            Mark commission paid
+          </button>
+        `;
+      }
+
+      if (commissionStatus === "unpaid") {
+        actions += `
+          <span>Commission awaiting calculation</span>
+        `;
+      }
+
+      actions += `
+        <button
+          type="button"
+          class="outline sale-action"
+          data-id="${esc(sale.id)}"
+          data-action="refund">
+          Refund sale
+        </button>
+      `;
+    }
+
+    if (
+      paymentStatus === "cancelled" ||
+      paymentStatus === "refunded"
+    ) {
+      actions = "No actions available";
+    }
+
+    return `
+      <tr>
+        <td>${dateTime(sale.created_at)}</td>
+        <td>${esc(customer?.full_name || customer?.email || "Customer")}</td>
+        <td>${esc(recruiter?.full_name || "—")}</td>
+        <td>${esc(sale.product_name || "")}</td>
+        <td>${cash(sale.amount_zar)}</td>
+        <td>${cash(sale.commission_zar)}</td>
+        <td>${esc(paymentStatus)}</td>
+        <td>${esc(commissionStatus)}</td>
+        <td>${esc(sale.payment_reference || "—")}</td>
+        <td>${esc(sale.commission_transfer_reference || "—")}</td>
+        <td>${actions}</td>
+      </tr>
+    `;
+  }).join("") || `
+    <tr><td colspan="11">No sales have been recorded.</td></tr>
+  `;
+}
+
+/* =========================================================
+   RECRUITER DASHBOARD
+   ========================================================= */
 
 async function recruiterLoad() {
-  const { data: c, error } = await sb
+  if (profile.is_active === false) {
+    $("recruiterStats").textContent =
+      "Your recruiter account is suspended. Contact administration.";
+    return;
+  }
+
+  const { data, error } = await sb
     .from("profiles")
     .select("*")
     .eq("referred_by", user.id)
@@ -194,336 +568,111 @@ async function recruiterLoad() {
     return;
   }
 
-  customers = c || [];
+  customers = data || [];
 
-  let p = [];
+  let recruiterSales = [];
 
   if (customers.length) {
     const result = await sb
       .from("purchases")
       .select("*")
-      .in("customer_id", customers.map(v => v.id))
-      .order("created_at", { ascending: false });
+      .in("customer_id", customers.map(customer => customer.id));
 
     if (result.error) {
       msg("networkMsg", result.error.message, true);
       return;
     }
 
-    p = result.data || [];
+    recruiterSales = result.data || [];
   }
 
-  const paid = p.filter(isPaid);
-  const earned = p.filter(earnsCommission);
-
-  const amount = paid.reduce(
-    (a, x) => a + Number(x.amount_zar || 0), 0
+  const paidSales = recruiterSales.filter(
+    sale => sale.payment_status === "paid"
   );
 
-  const commission = earned.reduce(
-    (a, x) => a + Number(x.commission_zar || 0), 0
+  const salesValue = paidSales.reduce(
+    (sum, sale) => sum + Number(sale.amount_zar || 0),
+    0
   );
 
-  const outstanding = earned
-    .filter(x => x.commission_status === "payable")
-    .reduce((a, x) => a + Number(x.commission_zar || 0), 0);
+  const commission = paidSales.reduce(
+    (sum, sale) => sum + Number(sale.commission_zar || 0),
+    0
+  );
 
   $("recruiterStats").innerHTML =
-    stat("Invited clients", customers.length) +
-    stat("Confirmed sales", paid.length) +
-    stat("Sales value", cash(amount)) +
-    stat("Commission earned", cash(commission)) +
-    stat("Awaiting payout", cash(outstanding));
+    stat("Your customers", customers.length) +
+    stat("Paid sales", paidSales.length) +
+    stat("Sales value", cash(salesValue)) +
+    stat("Commission generated", cash(commission));
 
-  const my = referralLink(profile.referral_code);
+  $("myCode").textContent = profile.referral_code || "No referral code";
+  $("myLink").value = referralLink(profile.referral_code);
 
-  $("myLink").value = my;
-  $("myCode").textContent = profile.referral_code || "Not assigned";
+  const invitation =
+    "Join FOUR — EMBEDDED using my referral link:\n" +
+    referralLink(profile.referral_code) +
+    "\n\nCreate your account today.";
 
-  $("promoText").value =
-    "Hi! Join FOUR — EMBEDDED using my personal referral link: " + my;
+  $("promoText").value = invitation;
 
   $("waShare").href =
-    "https://wa.me/?text=" + encodeURIComponent($("promoText").value);
+    "https://wa.me/?text=" + encodeURIComponent(invitation);
 
-  $("myRows").innerHTML = customers.map(c => {
-    const ps = p.filter(x =>
-      x.customer_id === c.id && isPaid(x)
+  $("myRows").innerHTML = customers.map(customer => {
+    const customerSales = paidSales.filter(
+      sale => sale.customer_id === customer.id
     );
 
-    const total = ps.filter(earnsCommission).reduce(
-      (a, x) => a + Number(x.commission_zar || 0), 0
+    const customerCommission = customerSales.reduce(
+      (sum, sale) => sum + Number(sale.commission_zar || 0),
+      0
     );
 
-    return `<tr>
-      <td>${esc(c.full_name || "Customer")}</td>
-      <td>${day(c.created_at)}</td>
-      <td>${ps.length}</td>
-      <td>${cash(total)}</td>
-    </tr>`;
-  }).join("") ||
-    "<tr><td colspan='4'>No invited clients yet.</td></tr>";
+    return `
+      <tr>
+        <td>${esc(customer.full_name || "Customer")}</td>
+        <td>${day(customer.created_at)}</td>
+        <td>${customerSales.length}</td>
+        <td>${cash(customerCommission)}</td>
+      </tr>
+    `;
+  }).join("") || `
+    <tr><td colspan="4">No referrals yet. Share your link.</td></tr>
+  `;
 
-  $("commissionRows").innerHTML = p.map(x => {
-    const c = customers.find(v => v.id === x.customer_id);
-
-    return `<tr>
-      <td>${day(x.payment_confirmed_at || x.created_at)}</td>
-      <td>${esc(c?.full_name || "Customer")}</td>
-      <td>${cash(x.amount_zar)}</td>
-      <td>${earnsCommission(x) ? cash(x.commission_zar) : "R0.00"}</td>
-      <td>${esc(x.payment_reference || "—")}</td>
-      <td>${paymentLabel(x)}</td>
-      <td>${commissionLabel(x)}</td>
-    </tr>`;
-  }).join("") ||
-    "<tr><td colspan='7'>No sales recorded yet.</td></tr>";
-}
-
-// =====================================================
-// ADMIN DASHBOARD
-// =====================================================
-
-async function adminLoad() {
-  msg("createMsg", "Loading administration data…");
-
-  const [r, c, s] = await Promise.all([
-    sb.from("profiles")
-      .select("*")
-      .eq("role", "recruiter")
-      .order("created_at", { ascending: false }),
-
-    sb.from("profiles")
-      .select("*")
-      .in("role", ["customer", "recruiter"])
-      .order("created_at", { ascending: false }),
-
-    sb.from("purchases")
-      .select("*")
-      .order("created_at", { ascending: false })
-  ]);
-
-  const errors = [r.error, c.error, s.error].filter(Boolean);
-
-  if (errors.length) {
-    msg("createMsg", errors.map(x => x.message).join(" | "), true);
-    return;
-  }
-
-  recruiters = r.data || [];
-  customers = c.data || [];
-  sales = s.data || [];
-
-  const paidSales = sales.filter(isPaid);
-
-  const payable = sales.filter(
-    p => isPaid(p) && p.commission_status === "payable"
-  );
-
-  const transferred = sales.filter(
-    p => isPaid(p) && p.commission_status === "paid"
-  );
-
-  const payableTotal = payable.reduce(
-    (a, x) => a + Number(x.commission_zar || 0), 0
-  );
-
-  const transferredTotal = transferred.reduce(
-    (a, x) => a + Number(x.commission_zar || 0), 0
-  );
-
-  $("adminStats").innerHTML =
-    stat("Recruiters", recruiters.length) +
-    stat("Customers", customers.filter(x => x.role === "customer").length) +
-    stat("Paid sales", paidSales.length) +
-    stat("Commission payable", cash(payableTotal)) +
-    stat("Commission transferred", cash(transferredTotal));
-
-  renderRecruiters();
-  renderCustomers();
-  renderSaleOptions();
-  renderSales();
-}
-
-function renderRecruiters() {
-  $("recruiterRows").innerHTML = recruiters.map(x => {
-    const ps = sales.filter(
-      p => p.recruiter_id === x.id && isPaid(p)
+  $("commissionRows").innerHTML = recruiterSales.map(sale => {
+    const customer = customers.find(
+      item => item.id === sale.customer_id
     );
 
-    const refs = customers.filter(
-      c => c.referred_by === x.id
-    ).length;
-
-    const total = ps.filter(earnsCommission).reduce(
-      (a, p) => a + Number(p.commission_zar || 0), 0
-    );
-
-    return `<tr>
-      <td>
-        ${esc(x.full_name || "Recruiter")}<br>
-        ${esc(x.email || "")}
-      </td>
-
-      <td>
-        <a href="${esc(referralLink(x.referral_code))}"
-           target="_blank" rel="noopener">
-          ${esc(x.referral_code || "—")}
-        </a>
-      </td>
-
-      <td>${refs}</td>
-      <td>${ps.length}</td>
-      <td>${cash(total)}</td>
-
-      <td class="${x.is_active ? "status" : "bad"}">
-        ${x.is_active ? "Active" : "Suspended"}
-      </td>
-
-      <td>
-        <button class="outline recruiter-action"
-          data-action="toggle"
-          data-id="${x.id}"
-          data-active="${x.is_active}">
-          ${x.is_active ? "Suspend" : "Activate"}
-        </button>
-
-        <button class="outline recruiter-action"
-          data-action="edit"
-          data-id="${x.id}">
-          Edit name
-        </button>
-
-        <button class="outline recruiter-action"
-          data-action="demote"
-          data-id="${x.id}">
-          Demote
-        </button>
-      </td>
-    </tr>`;
-  }).join("") ||
-    "<tr><td colspan='7'>No recruiters yet.</td></tr>";
+    return `
+      <tr>
+        <td>${day(sale.created_at)}</td>
+        <td>${esc(customer?.full_name || customer?.email || "Customer")}</td>
+        <td>${cash(sale.amount_zar)}</td>
+        <td>${cash(sale.commission_zar)}</td>
+        <td>${esc(sale.payment_reference || "—")}</td>
+        <td>${esc(sale.payment_status || "pending")}</td>
+        <td>${esc(sale.commission_status || "unpaid")}</td>
+      </tr>
+    `;
+  }).join("") || `
+    <tr><td colspan="7">No sales history yet.</td></tr>
+  `;
 }
 
-function renderCustomers() {
-  $("customerRows").innerHTML = customers.map(c => {
-    const rec = recruiters.find(x => x.id === c.referred_by);
+/* =========================================================
+   CUSTOMER SIGNUP
+   ========================================================= */
 
-    return `<tr>
-      <td>${esc(c.full_name || "Customer")}</td>
-      <td>${esc(c.email || "")}</td>
-      <td>${esc(rec?.full_name || "—")}</td>
-      <td>${day(c.created_at)}</td>
-      <td>${esc(c.role)}</td>
-    </tr>`;
-  }).join("") ||
-    "<tr><td colspan='5'>No customers yet.</td></tr>";
-}
+$("signupForm").addEventListener("submit", async event => {
+  event.preventDefault();
 
-function renderSaleOptions() {
-  const eligible = customers.filter(
-    c => c.role === "customer"
-  );
+  msg("signupMsg", "Creating your account...");
 
-  $("promoteCustomer").innerHTML =
-    '<option value="">Select customer to promote</option>' +
-    eligible.map(c =>
-      `<option value="${c.id}">
-        ${esc(c.full_name || c.email)} — ${esc(c.email)}
-      </option>`
-    ).join("");
-
-  $("saleCustomer").innerHTML =
-    '<option value="">Select referred customer</option>' +
-    customers
-      .filter(c => c.role === "customer" && c.referred_by)
-      .map(c =>
-        `<option value="${c.id}">
-          ${esc(c.full_name || c.email)} — ${esc(c.email)}
-        </option>`
-      ).join("");
-}
-
-function renderSales() {
-  $("adminSalesRows").innerHTML = sales.map(x => {
-    const c = customers.find(v => v.id === x.customer_id);
-    const r = recruiters.find(v => v.id === x.recruiter_id);
-
-    let actions = "—";
-
-    if (x.payment_status === "pending") {
-      actions = `
-        <button class="sale-action"
-          data-action="confirm" data-id="${x.id}">
-          Confirm payment
-        </button>
-        <button class="outline sale-action"
-          data-action="cancel" data-id="${x.id}">
-          Cancel
-        </button>`;
-    }
-
-    if (x.payment_status === "paid" &&
-        x.commission_status === "payable") {
-      actions = `
-        <button class="sale-action"
-          data-action="commission" data-id="${x.id}">
-          Mark commission paid
-        </button>
-        <button class="outline sale-action"
-          data-action="refund" data-id="${x.id}">
-          Refund sale
-        </button>`;
-    }
-
-    if (x.payment_status === "paid" &&
-        x.commission_status === "paid") {
-      actions = `
-        <span>Commission transferred</span>
-        <p>Keep payout records for your accounts.</p>`;
-    }
-
-    return `<tr>
-      <td>${day(x.payment_confirmed_at || x.created_at)}</td>
-      <td>${esc(c?.full_name || "—")}</td>
-      <td>${esc(r?.full_name || "—")}</td>
-      <td>${esc(x.product_name || "—")}</td>
-      <td>${cash(x.amount_zar)}</td>
-      <td>${cash(x.commission_zar)}</td>
-      <td>${paymentLabel(x)}</td>
-      <td>${commissionLabel(x)}</td>
-      <td>${esc(x.payment_reference || "—")}</td>
-      <td>${esc(x.commission_transfer_reference || "—")}</td>
-      <td>${actions}</td>
-    </tr>`;
-  }).join("") ||
-    "<tr><td colspan='11'>No sales recorded yet.</td></tr>";
-
-  const saleButton = $("saleForm").querySelector("button");
-  if (saleButton) saleButton.textContent = "Record pending sale";
-}
-
-// =====================================================
-// LOGIN AND REGISTRATION
-// =====================================================
-
-$("loginForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  msg("loginMsg", "Signing in…");
-
-  const { error } = await sb.auth.signInWithPassword({
-    email: $("email").value.trim(),
-    password: $("password").value
-  });
-
-  if (error) msg("loginMsg", error.message, true);
-});
-
-$("signupForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  msg("signupMsg", "Creating account…");
-
-  const ref = localStorage.getItem("four_referral_code") || null;
+  const referralCode =
+    localStorage.getItem("four_referral_code") || null;
 
   const { data, error } = await sb.auth.signUp({
     email: $("signupEmail").value.trim(),
@@ -531,9 +680,9 @@ $("signupForm").addEventListener("submit", async e => {
     options: {
       data: {
         full_name: $("signupName").value.trim(),
-        referral_code: ref
+        referral_code: referralCode
       },
-      emailRedirectTo: location.origin + location.pathname
+      emailRedirectTo: SITE_URL
     }
   });
 
@@ -542,69 +691,64 @@ $("signupForm").addEventListener("submit", async e => {
     return;
   }
 
+  $("signupForm").reset();
+
   msg(
     "signupMsg",
     data.session
-      ? "Account created. Loading your account…"
-      : "Account created. Check your email to confirm your address."
+      ? "Your account has been created successfully."
+      : "Your account has been created. Please check your email to confirm your address."
   );
 });
 
-$("logout").onclick = () => sb.auth.signOut();
+/* =========================================================
+   LOGIN AND LOGOUT
+   ========================================================= */
 
-// =====================================================
-// RECRUITER SHARING
-// =====================================================
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
 
-$("copy").onclick = async () => {
-  try {
-    await navigator.clipboard.writeText($("myLink").value);
-    msg("copyMsg", "Referral link copied.");
-  } catch {
-    $("myLink").select();
-    msg("copyMsg", "Select and copy your referral link.");
+  msg("loginMsg", "Signing in...");
+
+  const { error } = await sb.auth.signInWithPassword({
+    email: $("email").value.trim(),
+    password: $("password").value
+  });
+
+  if (error) {
+    msg("loginMsg", error.message, true);
   }
-};
+});
 
-$("share").onclick = () => {
-  const u = "https://wa.me/?text=" + encodeURIComponent(
-    "Join FOUR — EMBEDDED using my referral link: " +
-    $("myLink").value
-  );
+$("logout").addEventListener("click", async () => {
+  const { error } = await sb.auth.signOut();
 
-  window.open(u, "_blank", "noopener");
-};
-
-$("copyPromo").onclick = async () => {
-  try {
-    await navigator.clipboard.writeText($("promoText").value);
-    msg("copyMsg", "Invitation message copied.");
-  } catch {
-    $("promoText").select();
-    msg("copyMsg", "Select and copy the invitation message.");
+  if (error) {
+    alert(error.message);
   }
-};
+});
 
-// =====================================================
-// CREATE RECRUITER
-// Uses the secure Supabase Edge Function.
-// Never place the service-role key in this file.
-// =====================================================
+/* =========================================================
+   CREATE RECRUITER ACCOUNT
+   Uses the secure Supabase Edge Function.
+   Never put the service-role key in this file.
+   ========================================================= */
 
-$("createForm").addEventListener("submit", async e => {
-  e.preventDefault();
+$("createForm").addEventListener("submit", async event => {
+  event.preventDefault();
 
-  msg("createMsg", "Creating recruiter…");
-
-  const { data: { session } } = await sb.auth.getSession();
-
-  if (!session) {
-    msg("createMsg", "Please sign in again.", true);
-    return;
-  }
+  msg("createMsg", "Creating recruiter account...");
 
   try {
-    const res = await fetch(
+    const { data } = await sb.auth.getSession();
+    const session = data.session;
+
+    if (!session) {
+      msg("createMsg", "Please sign in again.", true);
+      return;
+    }
+
+    const response = await fetch(
       url + "/functions/v1/create-recruiter",
       {
         method: "POST",
@@ -623,55 +767,53 @@ $("createForm").addEventListener("submit", async e => {
       }
     );
 
-    const out = await res.json().catch(
-      () => ({ error: "Unexpected server response." })
-    );
+    const result = await response.json().catch(() => ({}));
 
-    if (!res.ok) {
-      msg("createMsg", out.error || "Could not create recruiter.", true);
-      return;
+    if (!response.ok) {
+      throw new Error(
+        result.error || result.message || "Could not create recruiter."
+      );
     }
+
+    $("createForm").reset();
 
     msg(
       "createMsg",
-      "Recruiter created. Referral code: " + out.referral_code
+      "Recruiter created successfully. Referral code: " +
+      (result.referral_code || "Created")
     );
 
-    $("createForm").reset();
     await adminLoad();
 
-  } catch (err) {
-    msg("createMsg", err.message, true);
+  } catch (error) {
+    msg("createMsg", error.message, true);
   }
 });
 
-// =====================================================
-// PROMOTE CUSTOMER TO RECRUITER
-// =====================================================
+/* =========================================================
+   PROMOTE CUSTOMER TO RECRUITER
+   ========================================================= */
 
-$("promoteForm").addEventListener("submit", async e => {
-  e.preventDefault();
+async function promoteCustomer(customerId) {
+  const customer = customers.find(item => item.id === customerId);
 
-  const id = $("promoteCustomer").value;
-
-  if (!id) {
-    msg("promoteMsg", "Select a customer first.", true);
+  if (!customer) {
+    alert("Customer not found.");
     return;
   }
 
-  if (!confirm("Promote this customer to a recruiter with 40% commission?")) {
+  if (!confirm(
+    "Promote " + (customer.full_name || customer.email) +
+    " to recruiter with 40% commission?"
+  )) {
     return;
   }
 
-  msg("promoteMsg", "Promoting customer…");
+  try {
+    const code = await getUniqueReferralCode();
 
-  let success = false;
-  let lastError = null;
-
-  for (let i = 0; i < 5; i++) {
-    const code = codeFor();
-
-    const { error } = await sb.from("profiles")
+    const { error } = await sb
+      .from("profiles")
       .update({
         role: "recruiter",
         referral_code: code,
@@ -679,133 +821,176 @@ $("promoteForm").addEventListener("submit", async e => {
         commission_value: 40,
         is_active: true
       })
-      .eq("id", id)
-      .eq("role", "customer");
+      .eq("id", customerId);
 
-    if (!error) {
-      success = true;
-      break;
-    }
+    if (error) throw error;
 
-    lastError = error;
+    alert("Customer promoted successfully. New referral code: " + code);
 
-    if (!String(error.message).toLowerCase().includes("duplicate")) {
-      break;
-    }
+    await adminLoad();
+
+  } catch (error) {
+    alert("Could not promote customer: " + error.message);
   }
+}
 
-  if (!success) {
-    msg("promoteMsg", lastError?.message || "Promotion failed.", true);
+$("promoteForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const customerId = $("promoteCustomer").value;
+
+  if (!customerId) {
+    msg("promoteMsg", "Please select a customer.", true);
     return;
   }
 
-  msg("promoteMsg", "Customer promoted to recruiter with 40% commission.");
+  msg("promoteMsg", "Promoting customer...");
 
-  $("promoteForm").reset();
-  await adminLoad();
+  await promoteCustomer(customerId);
+
+  msg("promoteMsg", "Promotion process completed.");
 });
 
-// =====================================================
-// RECRUITER MANAGEMENT
-// =====================================================
+/* =========================================================
+   CUSTOMER MANAGEMENT BUTTONS
+   ========================================================= */
 
-$("recruiterRows").addEventListener("click", async e => {
-  const b = e.target.closest(".recruiter-action");
-  if (!b) return;
+$("customerRows").addEventListener("click", async event => {
+  const button = event.target.closest("button");
+  if (!button) return;
 
-  const recruiter = recruiters.find(x => x.id === b.dataset.id);
-  if (!recruiter) return;
+  const customerId = button.dataset.id;
+  const customer = customers.find(item => item.id === customerId);
 
-  const action = b.dataset.action;
+  if (!customer) return;
 
-  if (action === "toggle") {
-    const active = b.dataset.active === "true";
+  if (button.classList.contains("customer-edit")) {
+    const newName = prompt(
+      "Enter the customer's new full name:",
+      customer.full_name || ""
+    );
 
-    if (!confirm(
-      active
-        ? "Suspend this recruiter?"
-        : "Activate this recruiter?"
-    )) return;
+    if (newName === null || !newName.trim()) return;
 
-    const { error } = await sb.from("profiles")
-      .update({ is_active: !active })
-      .eq("id", recruiter.id)
-      .eq("role", "recruiter");
+    const { error } = await sb
+      .from("profiles")
+      .update({ full_name: newName.trim() })
+      .eq("id", customerId);
 
     if (error) {
-      alert("Could not update recruiter: " + error.message);
-      return;
+      alert("Could not update customer: " + error.message);
+    } else {
+      await adminLoad();
     }
-
-    await adminLoad();
   }
 
-  if (action === "edit") {
-    const name = prompt(
-      "Edit recruiter name:",
+  if (button.classList.contains("customer-toggle")) {
+    const currentlyActive = button.dataset.active === "true";
+
+    const { error } = await sb
+      .from("profiles")
+      .update({ is_active: !currentlyActive })
+      .eq("id", customerId);
+
+    if (error) {
+      alert("Could not change customer status: " + error.message);
+    } else {
+      await adminLoad();
+    }
+  }
+
+  if (button.classList.contains("customer-promote")) {
+    await promoteCustomer(customerId);
+  }
+});
+
+/* =========================================================
+   RECRUITER MANAGEMENT BUTTONS
+   ========================================================= */
+
+$("recruiterRows").addEventListener("click", async event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+
+  const recruiterId = button.dataset.id;
+  const recruiter = recruiters.find(item => item.id === recruiterId);
+
+  if (!recruiter) return;
+
+  if (button.classList.contains("recruiter-toggle")) {
+    const currentlyActive = button.dataset.active === "true";
+
+    const { error } = await sb
+      .from("profiles")
+      .update({ is_active: !currentlyActive })
+      .eq("id", recruiterId);
+
+    if (error) {
+      alert("Could not change recruiter status: " + error.message);
+    } else {
+      await adminLoad();
+    }
+  }
+
+  if (button.classList.contains("recruiter-edit")) {
+    const newName = prompt(
+      "Enter the recruiter's new full name:",
       recruiter.full_name || ""
     );
 
-    if (name === null) return;
+    if (newName === null || !newName.trim()) return;
 
-    if (!name.trim()) {
-      alert("Name cannot be empty.");
-      return;
-    }
-
-    const { error } = await sb.from("profiles")
-      .update({ full_name: name.trim() })
-      .eq("id", recruiter.id)
-      .eq("role", "recruiter");
+    const { error } = await sb
+      .from("profiles")
+      .update({ full_name: newName.trim() })
+      .eq("id", recruiterId);
 
     if (error) {
-      alert("Could not edit recruiter: " + error.message);
-      return;
+      alert("Could not update recruiter: " + error.message);
+    } else {
+      await adminLoad();
     }
-
-    alert("Recruiter name updated.");
-    await adminLoad();
   }
 
-  if (action === "demote") {
+  if (button.classList.contains("recruiter-demote")) {
     if (!confirm(
-      "Demote this recruiter to a customer? Their previous sales and referral history will remain recorded."
-    )) return;
-
-    const { error } = await sb.from("profiles")
-      .update({
-        role: "customer",
-        referral_code: null,
-        commission_type: "none",
-        commission_value: 0,
-        is_active: true
-      })
-      .eq("id", recruiter.id)
-      .eq("role", "recruiter");
-
-    if (error) {
-      alert("Could not demote recruiter: " + error.message);
+      "Change this recruiter back to a customer? Their existing sales records will remain."
+    )) {
       return;
     }
 
-    alert("Recruiter demoted to customer.");
-    await adminLoad();
+    const { error } = await sb
+      .from("profiles")
+      .update({
+        role: "customer",
+        commission_type: null,
+        commission_value: 0
+      })
+      .eq("id", recruiterId);
+
+    if (error) {
+      alert("Could not change recruiter role: " + error.message);
+    } else {
+      await adminLoad();
+    }
   }
 });
 
-// =====================================================
-// RECORD PENDING SALE
-// =====================================================
+/* =========================================================
+   RECORD A PENDING SALE
+   ========================================================= */
 
-$("saleForm").addEventListener("submit", async e => {
-  e.preventDefault();
+$("saleForm").addEventListener("submit", async event => {
+  event.preventDefault();
 
-  const c = customers.find(
-    x => x.id === $("saleCustomer").value
+  msg("saleMsg", "Recording pending sale...");
+
+  const customer = customers.find(
+    item => item.id === $("saleCustomer").value
   );
 
-  if (!c || !c.referred_by) {
-    msg("saleMsg", "Choose a customer linked to a recruiter.", true);
+  if (!customer || !customer.referred_by) {
+    msg("saleMsg", "Please select a referred customer.", true);
     return;
   }
 
@@ -816,157 +1001,208 @@ $("saleForm").addEventListener("submit", async e => {
     return;
   }
 
-  const { error } = await sb.from("purchases").insert({
-    customer_id: c.id,
-    recruiter_id: c.referred_by,
-    product_name: $("product").value.trim(),
-    amount_zar: amount,
-    payment_reference: $("reference").value.trim() || null,
-    payment_status: "pending"
-  });
+  const { error } = await sb
+    .from("purchases")
+    .insert({
+      customer_id: customer.id,
+      recruiter_id: customer.referred_by,
+      product_name: $("product").value.trim(),
+      amount_zar: amount,
+      payment_reference: $("reference").value.trim() || null,
+      payment_status: "pending",
+      commission_status: "unpaid"
+    });
 
   if (error) {
     msg("saleMsg", error.message, true);
     return;
   }
 
-  msg(
-    "saleMsg",
-    "Pending sale recorded. Confirm payment only after the money has arrived."
-  );
-
   $("saleForm").reset();
+
+  msg("saleMsg", "Pending sale recorded successfully.");
+
   await adminLoad();
 });
 
-// =====================================================
-// SALES AND COMMISSION ACTIONS
-// =====================================================
+/* =========================================================
+   SALES AND COMMISSION ACTIONS
+   ========================================================= */
 
-$("adminSalesRows").addEventListener("click", async e => {
-  const b = e.target.closest(".sale-action");
-  if (!b) return;
+$("adminSalesRows").addEventListener("click", async event => {
+  const button = event.target.closest(".sale-action");
+  if (!button) return;
 
-  const sale = sales.find(x => x.id === b.dataset.id);
+  const saleId = button.dataset.id;
+  const action = button.dataset.action;
+
+  const sale = sales.find(item => item.id === saleId);
+
   if (!sale) return;
 
-  const action = b.dataset.action;
-  let update = {};
+  try {
+    let updates = {};
 
-  if (action === "confirm") {
-    if (!confirm(
-      "Have you independently verified that the customer's payment has arrived?"
-    )) return;
+    if (action === "confirm") {
+      if (!confirm("Confirm that the customer's payment has arrived?")) {
+        return;
+      }
 
-    const ref = prompt(
-      "Enter the payment reference, or leave blank:"
-    );
+      const reference = prompt(
+        "Enter the payment reference (optional):",
+        sale.payment_reference || ""
+      );
 
-    if (ref === null) return;
+      if (reference === null) return;
 
-    update = {
-      payment_status: "paid",
-      payment_reference:
-        ref.trim() || sale.payment_reference || null,
-      payment_confirmed_at: new Date().toISOString()
-    };
-  }
-
-  if (action === "cancel") {
-    if (!confirm("Cancel this pending sale?")) return;
-
-    update = {
-      payment_status: "cancelled"
-    };
-  }
-
-  if (action === "commission") {
-    if (!confirm(
-      "Have you actually transferred this recruiter's commission?"
-    )) return;
-
-    const ref = prompt("Enter the commission transfer reference:");
-
-    if (ref === null || !ref.trim()) {
-      alert("A transfer reference is required.");
-      return;
+      updates = {
+        payment_status: "paid",
+        payment_reference: reference.trim() || null,
+        payment_confirmed_at: new Date().toISOString()
+      };
     }
 
-    update = {
-      commission_status: "paid",
-      commission_paid_at: new Date().toISOString(),
-      commission_transfer_reference: ref.trim()
-    };
+    if (action === "cancel") {
+      if (!confirm("Cancel this pending sale?")) return;
+
+      updates = {
+        payment_status: "cancelled",
+        commission_status: "void"
+      };
+    }
+
+    if (action === "commission") {
+      const reference = prompt(
+        "Enter the commission transfer reference:"
+      );
+
+      if (reference === null || !reference.trim()) {
+        alert("A transfer reference is required.");
+        return;
+      }
+
+      updates = {
+        commission_status: "paid",
+        commission_paid_at: new Date().toISOString(),
+        commission_transfer_reference: reference.trim()
+      };
+    }
+
+    if (action === "refund") {
+      if (!confirm(
+        "Mark this sale as refunded? Its commission will be voided."
+      )) {
+        return;
+      }
+
+      updates = {
+        payment_status: "refunded",
+        commission_status: "void"
+      };
+    }
+
+    const { error } = await sb
+      .from("purchases")
+      .update(updates)
+      .eq("id", saleId);
+
+    if (error) throw error;
+
+    await adminLoad();
+
+  } catch (error) {
+    alert("Action failed: " + error.message);
   }
-
-  if (action === "refund") {
-    if (!confirm(
-      "Confirm that this paid sale has been refunded? Its unpaid commission will be reversed."
-    )) return;
-
-    update = {
-      payment_status: "refunded"
-    };
-  }
-
-  if (!Object.keys(update).length) return;
-
-  b.disabled = true;
-
-  const { error } = await sb.from("purchases")
-    .update(update)
-    .eq("id", sale.id);
-
-  if (error) {
-    alert("Update failed: " + error.message);
-    b.disabled = false;
-    return;
-  }
-
-  alert("Sale record updated successfully.");
-  await adminLoad();
 });
 
-// =====================================================
-// CUSTOMER CSV EXPORT
-// =====================================================
+/* =========================================================
+   RECRUITER SHARE AND COPY BUTTONS
+   ========================================================= */
 
-$("csv").onclick = () => {
+$("copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("myLink").value);
+    $("copy").textContent = "Copied!";
+    msg("copyMsg", "Referral link copied.");
+
+    setTimeout(() => {
+      $("copy").textContent = "Copy link";
+    }, 1800);
+
+  } catch (error) {
+    msg("copyMsg", "Could not copy automatically. Please copy the link manually.", true);
+  }
+});
+
+$("share").addEventListener("click", () => {
+  const link = $("myLink").value;
+
+  const message =
+    "Join FOUR — EMBEDDED using my referral link:\n" + link;
+
+  window.open(
+    "https://wa.me/?text=" + encodeURIComponent(message),
+    "_blank",
+    "noopener"
+  );
+});
+
+$("copyPromo").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("promoText").value);
+    msg("copyMsg", "Invitation message copied.");
+  } catch (error) {
+    msg("copyMsg", "Could not copy invitation. Please copy it manually.", true);
+  }
+});
+
+/* =========================================================
+   EXPORT CUSTOMERS TO CSV
+   ========================================================= */
+
+$("csv").addEventListener("click", () => {
   const rows = [
-    ["Customer", "Email", "Referred by", "Joined", "Role"],
-    ...customers.map(c => {
-      const rec = recruiters.find(x => x.id === c.referred_by);
+    ["Customer", "Email", "Referred by", "Joined", "Status"],
+    ...customers.map(customer => {
+      const recruiter = recruiters.find(
+        item => item.id === customer.referred_by
+      );
 
       return [
-        c.full_name,
-        c.email,
-        rec?.full_name || "",
-        day(c.created_at),
-        c.role
+        customer.full_name || "",
+        customer.email || "",
+        recruiter?.full_name || "",
+        day(customer.created_at),
+        customer.is_active === false ? "Suspended" : "Active"
       ];
     })
   ];
 
-  const content = rows.map(r =>
-    r.map(v =>
-      '"' + String(v ?? "").replace(/"/g, '""') + '"'
+  const csv = rows.map(row =>
+    row.map(value =>
+      '"' + String(value ?? "").replace(/"/g, '""') + '"'
     ).join(",")
   ).join("\n");
 
-  const blob = new Blob(
-    ["\uFEFF" + content],
-    { type: "text/csv;charset=utf-8;" }
-  );
+  const blob = new Blob([csv], {
+    type: "text/csv;charset=utf-8;"
+  });
 
-  const a = document.createElement("a");
-  const objectUrl = URL.createObjectURL(blob);
+  const downloadUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
 
-  a.href = objectUrl;
-  a.download = "four-referrals.csv";
-  a.click();
+  anchor.href = downloadUrl;
+  anchor.download = "FOUR-EMBEDDED-customers.csv";
+  anchor.click();
 
-  URL.revokeObjectURL(objectUrl);
-};
+  URL.revokeObjectURL(downloadUrl);
+});
 
-// START
-start();
+/* =========================================================
+   RUN
+   ========================================================= */
+
+start().catch(error => {
+  console.error("FOUR Referral Portal:", error);
+  msg("loginMsg", error.message || "The portal could not start.", true);
+});
