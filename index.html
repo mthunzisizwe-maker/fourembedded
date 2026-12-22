@@ -3,362 +3,322 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#172554">
-<meta name="description" content="FOUR Embedded — trading discipline and risk tools for MT5 traders.">
-<title>FOUR — EMBEDDED | Trade with discipline</title>
+<meta name="theme-color" content="#0c2238">
+<meta name="description" content="FOUR Embedded — track multiple MT5 accounts, review prop firm targets and enforce trading limits on your connected XAUUSD account.">
+<title>FOUR — EMBEDDED | Prop Firm Trading, Discipline &amp; Multi-Account Tracking</title>
 
 <style>
-:root{--ink:#172554;--muted:#596579;--gold:#d5a94f;--line:#dce4ef;--soft:#f1f6fb;--white:#fff;--green:#12836b}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;font-family:Inter,Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.55}
-a{color:inherit;text-decoration:none}
-button{font:inherit;cursor:pointer}
-.wrap{width:min(1080px,calc(100% - 40px));margin:auto}
-.top{background:linear-gradient(90deg,#101b3c,#183b66);color:#d1d5db;text-align:center;padding:8px 14px;font-size:11px;letter-spacing:.08em}
-.top b{color:#f0c96c}
-.nav{height:72px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);z-index:10;padding:0 max(20px,calc((100vw - 1080px)/2));box-shadow:0 5px 22px rgba(23,37,84,.06)}
-.logo{font-weight:850;font-size:23px;letter-spacing:-1px}
-.logo span{color:#159b91}
-.logo small{display:block;font-size:8px;letter-spacing:3px;color:#858b98}
-.navright{display:flex;align-items:center;gap:14px}
-.links{display:flex;gap:22px;font-size:12px;font-weight:650;color:#475467}
-.links a:hover{color:#159b91}
-.currency{display:flex;background:#eaf2f7;padding:3px;border-radius:30px}
-.currency button{border:0;background:transparent;padding:7px 10px;border-radius:25px;font-size:11px;font-weight:750;color:var(--muted)}
-.currency button.active{background:#147d83;color:white}
-.btn{border:0;border-radius:8px;padding:12px 17px;font-size:12px;font-weight:800;display:inline-flex;justify-content:center;align-items:center;gap:7px;transition:transform .18s,filter .18s,box-shadow .18s}
-.btn:hover{transform:translateY(-1px);filter:brightness(1.04);box-shadow:0 7px 18px rgba(20,50,90,.14)}
-.dark{background:#183b66;color:white}
-.gold{background:#e5b957;color:#18243b}
-.outline{background:white;border:1px solid #b9c9dc;color:#183b66}
-.hero{background:radial-gradient(ellipse at 82% 15%,rgba(31,151,151,.32),transparent 38%),linear-gradient(120deg,#101b3c 0%,#173b68 58%,#155e68 100%);color:white;padding:76px 0 70px}
-.hero-inner{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:42px;align-items:center}
-.eyebrow{font-size:10px;letter-spacing:2px;font-weight:800;color:#f0c96c}
-.hero h1{font-size:clamp(38px,6vw,64px);line-height:1.04;letter-spacing:-2px;margin:16px 0}
-.hero h1 span{color:#f0c96c}
-.hero p{color:#c6ccd5;font-size:16px;max-width:590px;margin:0}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}
-.hero-note{font-size:11px;color:#9ca3af;margin-top:17px}
-.hero-distinction{max-width:650px;padding:12px 15px;border-left:3px solid #e5b957;background:rgba(255,255,255,.08);border-radius:0 8px 8px 0;color:#e2eaf4;line-height:1.6}
-.did-you-know{border:1px solid rgba(240,201,108,.42);background:rgba(255,255,255,.09);border-radius:14px;padding:24px 26px;box-shadow:0 14px 34px rgba(0,0,0,.12)}
-.did-you-know .kicker{color:#f0c96c}
-.did-you-know h2{font-size:27px;line-height:1.15;margin:8px 0 15px;color:white}
-.did-you-know ul{list-style:none;padding:0;margin:0}
-.did-you-know li{position:relative;padding:10px 0 10px 22px;border-bottom:1px solid rgba(255,255,255,.13);font-size:13px;color:#e2eaf4}
-.did-you-know li:last-child{border-bottom:0}
-.did-you-know li:before{content:"›";position:absolute;left:2px;top:7px;color:#f0c96c;font-size:22px;font-weight:900}
-.did-you-know strong{color:#fff}
-.did-you-know .small-note{font-size:10px;color:#b9c5d3;margin:12px 0 0}
-.section{padding:66px 0}
-.section.alt{background:linear-gradient(180deg,#f1f6fb,#f8fafc)}
-.kicker{font-size:10px;font-weight:850;letter-spacing:2px;color:#b88732}
-.section h2{font-size:clamp(27px,4vw,38px);line-height:1.15;letter-spacing:-1px;margin:9px 0 10px}
-.intro{color:var(--muted);font-size:14px;max-width:650px}
-.features{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px}
-.feature{border:1px solid var(--line);border-radius:12px;padding:20px;background:white;box-shadow:0 7px 22px rgba(23,37,84,.035);height:100%}
-.feature:nth-child(4n+1){border-top:3px solid #159b91}
-.feature:nth-child(4n+2){border-top:3px solid #e5b957}
-.feature:nth-child(4n+3){border-top:3px solid #668bd1}
-.feature:nth-child(4n){border-top:3px solid #9b83c7}
-.feature .num{font-size:10px;color:#147d83;font-weight:900;letter-spacing:1px}
-.feature h3{font-size:15px;margin:10px 0 5px}
-.feature p{font-size:12px;color:var(--muted);margin:0}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:28px}
-.step{border-top:2px solid #159b91;padding-top:15px}
-.step b{font-size:13px}
-.step p{font-size:12px;color:var(--muted)}
-.pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px;align-items:stretch}
-.plan{border:1px solid var(--line);border-radius:13px;padding:24px;background:white;display:flex;flex-direction:column;box-shadow:0 9px 26px rgba(23,37,84,.05)}
-.plan.best{background:linear-gradient(145deg,#142448,#18536b);color:white;border-color:#18536b;transform:translateY(-5px)}
-.plan-tag{font-size:9px;letter-spacing:1.4px;font-weight:850;color:#b88732}
-.best .plan-tag{color:#e5b957}
-.plan h3{font-size:20px;margin:8px 0}
-.plan-intro{font-size:12px;color:var(--muted);min-height:40px}
-.best .plan-intro{color:#d4dfeb}
-.price{font-size:36px;font-weight:850;letter-spacing:-1.5px;margin:8px 0 0}
-.once{font-size:10px;color:var(--muted)}
-.best .once{color:#aeb6c3}
-.plan ul{padding:0;margin:18px 0 22px;list-style:none;flex:1}
-.plan li{font-size:12px;padding:9px 0;border-bottom:1px solid var(--line)}
-.best li{border-color:#ffffff26;color:#e5e7eb}
-.plan li:before{content:'✓';color:#159b91;font-weight:900;margin-right:9px}
-.best li:before{color:#e5b957}
-.plan .btn{width:100%;margin-top:auto}
-.best .btn{background:#e5b957;color:#172554}
-.plan-label{display:inline-block;background:#e5b957;color:#172554;padding:5px 9px;border-radius:20px;font-size:9px;font-weight:900;letter-spacing:1px;margin-bottom:8px;width:max-content}
-.pricing-note{font-size:11px;color:var(--muted);margin-top:15px}
-.faq{max-width:760px;margin-top:24px}
-.faq details{padding:15px 0;border-bottom:1px solid var(--line)}
-.faq summary{font-size:13px;font-weight:800;cursor:pointer}
-.faq p{font-size:12px;color:var(--muted);margin:9px 0 0}
-.contact{background:linear-gradient(120deg,#142448,#17616a);color:white;padding:42px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;gap:24px}
-.contact h2{margin:0;font-size:28px}
-.contact p{color:#c6ccd5;font-size:13px;margin:7px 0 0}
-.contact .kicker{color:#f0c96c}
-footer{background:#0d1731;color:#9ca3af;text-align:center;padding:28px 16px;font-size:11px}
-footer b{color:white}
-.modal{position:fixed;inset:0;background:rgba(10,15,25,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
-.modal.show{display:flex}
-.modalbox{width:min(460px,100%);max-height:90vh;overflow:auto;background:white;border-radius:14px;padding:22px}
-.modalbox h3{margin:0 0 5px;font-size:21px}
-.modalbox p{font-size:12px;color:var(--muted)}
-.tabs{display:flex;gap:6px;margin:16px 0}
-.tabs button{flex:1;border:1px solid var(--line);background:white;padding:9px 5px;border-radius:7px;font-size:11px;font-weight:800}
-.tabs button.active{background:#147d83;color:white}
-.payview{display:none}
-.payview.active{display:block}
-.paybox{background:#f1f6fb;border:1px solid #dce4ef;padding:14px;border-radius:9px;font-size:12px;line-height:1.8;overflow-wrap:anywhere}
-.payview .btn{width:100%;margin-top:12px}
-.alert{font-size:10px!important;color:#946b25!important}
-.close{width:100%;margin-top:12px}
-@media(max-width:760px){
-.links{display:none}
-.nav{height:64px}
-.hero{padding:58px 0}
-.hero-inner{grid-template-columns:1fr;gap:30px}
-.did-you-know{max-width:650px}
-.features{grid-template-columns:repeat(2,1fr)}
-.pricing{grid-template-columns:1fr}
-.plan.best{transform:none}
-.steps{grid-template-columns:1fr;gap:12px}
-.contact{padding:27px;display:block}
-.contact .btn{margin-top:18px}
-.section{padding:50px 0}
-}
-@media(max-width:420px){
-.wrap{width:calc(100% - 30px)}
-.nav{padding:0 15px}
-.navright{gap:7px}
-.currency button{padding:6px 8px}
-.nav .btn{padding:9px 11px}
-.features{grid-template-columns:1fr}
-.hero h1{letter-spacing:-1.4px}
-}
-@media(prefers-reduced-motion:reduce){.btn{transition:none}}
-</style>
-</head>
+*{box-sizing:border-box}html{scroll-padding-top:20px}body{margin:0;background:#091e32;color:#fff;font:16px/1.5 Arial,sans-serif;text-align:center;--gold:#e9ba5c;--line:#87c7d139;--muted:#c2d4de}
+a{color:inherit;text-decoration:none}a:hover,summary:hover{color:var(--gold)}button,summary{cursor:pointer}button{font:inherit;color:inherit;border:none}a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.cover{background:linear-gradient(130deg,#0c2036 4%,#103449 55%,#105459);position:relative;isolation:isolate}
+.cover:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#90e3ef20 1px,transparent 1px),linear-gradient(90deg,#90e3ef20 1px,transparent 1px);background-size:40px 40px;mask-image:linear-gradient(42deg,#000,transparent 29%,transparent 68%,#000)}
+.wrap,section{width:min(91%,1100px);margin:auto}nav,.logo,.order,.strip div,.tabs,.currency{display:flex;align-items:center;justify-content:center}
+nav{display:grid;grid-template-columns:1fr 1fr 2fr 1fr 1fr;font-size:14px;font-weight:bold;padding:30px 0 34px;color:var(--muted)}
+.logo{color:white;font-size:40px;line-height:1;font-weight:1000;letter-spacing:-1px;gap:7px}.logo small{display:block;font-size:.36em;letter-spacing:.33em;font-weight:400;color:var(--muted);margin-top:5px}.logo i{font-style:normal;color:#458297}
+svg{width:1.4em;height:1.4em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;flex:none}.logo svg{width:1em;align-self:start;height:1.05em;color:var(--gold)}
+.tag,.strip strong,header,.plan-tag,.steps b,.plan-label{text-transform:uppercase;font-weight:bold;line-height:1.25}
+.tag,.note b,.steps b,.plan-tag,#bankLink{color:var(--gold)}.tag{letter-spacing:.045em;font-size:clamp(13px,2.35vw,20px)}
+h1{font-size:clamp(38px,12vw,106px);line-height:.96;font-weight:1000;letter-spacing:-.032em;margin:13px 0 14px;-webkit-text-stroke:.026em;filter:drop-shadow(0 4px 4px #0004)}
+h1 span{display:block;background:linear-gradient(100deg,#d49935,#f4ca72,#d9a341);background-clip:text;color:transparent;-webkit-text-stroke-color:#e6b553}
+p,.steps article,.plan li,footer{color:var(--muted)}.lead{font-size:clamp(17px,3.2vw,26px);margin:0 auto 30px;line-height:1.25}
+.compare,.pricing,.steps{display:grid;grid-template-columns:1fr 1fr;gap:20px;text-align:left}
+.compare,.strip,.order{max-width:900px;margin:auto}
+.panel,.strip,.steps article,.plan,.modalbox{background:#102942;border:1px solid #49808e;border-radius:16px;overflow:hidden;box-shadow:0 8px 16px #04162752}
+.panel{--accent:var(--gold);--pad:clamp(14px,2.5vw,26px)}.panel:first-child{background:#263440;border-color:#82616b;--accent:#afbfc9}
+header{padding:18px var(--pad) 13px;background:#16445888;border-bottom:1px solid var(--line);color:var(--accent)}
+header svg{float:left;width:38px;height:38px;margin-right:12px}header b{display:block;font-size:16px;color:#c6d4de}
+header h2{font-size:clamp(18px,2.8vw,25px);margin:14px 0 0;letter-spacing:-.025em}
+.panel:first-child header{background:#47343f;color:#efd6d7;border-color:#81515a}.panel:first-child header svg{color:#ee8886}
+.panel ul{padding:4px var(--pad);margin:0}.panel li{display:flex;align-items:center;gap:11px;min-height:53px;font-size:clamp(15px,2vw,18px);line-height:1.23}.panel li+li,details{border-top:1px solid var(--line)}li svg{color:var(--accent)}
+.strip{margin:24px auto 20px;background:#102e42bf;padding:14px}.strip strong{font-size:clamp(15px,2.5vw,21px)}.strip div{gap:12px;margin-top:10px;flex-wrap:wrap}.strip a,.tabs button,.currency button,.close{padding:6px 15px;border-radius:8px;background:#ffffff10;border:1px solid var(--line)}
+.order,.btn:not(.close),button.active{background:linear-gradient(105deg,#e1ab43,#f2c775,#e7b34e);color:#102536;font-weight:bold}
+.order{font-size:clamp(21px,4vw,32px);gap:14px;border-radius:99px;padding:13px;box-shadow:0 6px 12px #0003}.order svg{width:1.07em;height:1.07em}.order:hover,.btn:hover,.strip a:hover{filter:brightness(1.1)}.note{margin:14px 0 0;padding-bottom:20px;font-size:18px}
+.band,footer{background:#102940;padding:20px;color:var(--muted);font-size:14px}
+section{padding:60px 0;border-bottom:1px solid var(--line)}section h2{font-size:clamp(32px,5vw,48px);letter-spacing:-.04em;margin:6px 0 25px;line-height:1.15}
+.pricing,.steps{grid-template-columns:repeat(3,1fr);gap:14px}.steps article,.plan,.modalbox{padding:24px;border-color:var(--line)}.steps b,.plan-tag{font-size:13px;letter-spacing:.06em}
+h3{color:white;font-size:24px;line-height:1.15;margin:14px 0}.plan{display:flex;flex-direction:column;position:relative}.plan p{margin:0}.price{font-weight:bold;font-size:38px;color:var(--gold);margin-top:12px}.once{font-size:14px}.plan ul{padding-left:19px;font-size:15px}.plan li{margin-bottom:7px}.plan li::marker{color:var(--gold)}.plan .btn{margin-top:auto}.best,.plan:target{border-color:var(--gold)}.plan:target{outline:3px solid #efbb5766}.plan-label{display:none}
+.btn{display:block;padding:12px;border-radius:9px;text-align:center}.currency,.tabs{gap:6px;margin-bottom:22px;flex-wrap:wrap}
+details{max-width:800px;padding:18px 0;margin:auto;text-align:left}summary{font-size:18px;font-weight:bold}details p{margin:10px 0 0}
+.modal,.payview{display:none}.modal.show{display:flex;position:fixed;inset:0;background:#03101dd9;align-items:center;justify-content:center;padding:12px}.modalbox{max-width:540px;width:100%;max-height:94dvh;overflow:auto}.payview.active{display:block}.paybox{margin:16px 0}.alert{font-size:14px}.close{margin:14px auto 0}
+@media(max-width:950px){.pricing,.steps{grid-template-columns:1fr;max-width:580px;margin:auto}.plan{padding:20px}.compare{gap:12px}}
+@media(max-width:740px){nav{grid-template-columns:repeat(4,auto);row-gap:20px;font-size:13px;padding:22px 0}.logo{grid-row:1;grid-column:1/-1;font-size:32px}.strip div{gap:6px}.strip a{padding:7px;font-size:14px}.panel li{min-height:57px}.note{font-size:15px}}
+@media(max-width:640px){.compare{grid-template-columns:1fr}.panel{--pad:18px}.panel li{min-height:44px;font-size:16px}header{padding:13px var(--pad)}header b{font-size:13px}header svg{height:32px;width:32px}header h2{font-size:21px;margin-top:9px}.lead br{display:none}.lead{max-width:340px;margin-bottom:22px}.strip a{width:100%}.strip{padding:14px}.band{font-size:12px}.modalbox{padding:14px}.tabs button{font-size:14px;padding:8px}.tag{letter-spacing:0}section{padding:40px 0}}
 
-<body>
 
-<div class="top"><b>FOUR — EMBEDDED</b> &nbsp;·&nbsp; TRADING DISCIPLINE & RISK TOOLS</div>
+#features>p{max-width:760px;margin:16px auto 24px}
+#features .currency{gap:18px;color:var(--gold)}
+#features button{color:white}
+#featureList{max-width:900px;margin:auto;background:#102942;border:1px solid #49808e;border-radius:16px;overflow:hidden}
+#featureList details{max-width:none;padding:0}
+#featureList details:first-child{border:0}
+#featureList summary{display:flex;align-items:center;gap:16px;list-style:none;padding:19px 24px;line-height:1.3}
+#featureList summary::-webkit-details-marker{display:none}
+#featureList summary span{color:var(--gold);font-size:14px;letter-spacing:.05em}
+#featureList summary:after{content:"+";margin-left:auto;color:var(--gold);font:24px/1 Arial}
+#featureList summary:focus-visible{outline-offset:-4px}
+#featureList details[open] summary{background:#154257;color:var(--gold)}
+#featureList details[open] summary:after{content:"−"}
+#featureList dl{margin:0;padding:0 24px;background:#0c2338}
+#featureList dl div{display:grid;grid-template-columns:28% 1fr;gap:20px;padding:16px 0}
+#featureList dl div+div{border-top:1px solid var(--line)}
+#featureList dt{font-weight:bold}
+#featureList dd{margin:0;color:var(--muted)}
+@media(max-width:640px){#featureList summary{font-size:16px;padding:16px 12px;gap:10px}#featureList dl{padding:0 15px}#featureList dl div{display:block;font-size:15px}#featureList dd{margin-top:5px}#features .currency{font-size:14px;gap:10px}}
+h1{font-size:clamp(23px,8vw,86px)}h1 span{font-size:1.36em;margin-top:.045em}header h2{line-height:1.15}
+.scope{max-width:790px;margin:20px auto 0;font-size:15px}
+.panel:first-child{background:#102942;border-color:#49808e;--accent:var(--gold)}
+.panel:first-child header{background:#16445888;color:var(--gold);border-color:var(--line)}
+.panel:first-child header svg{color:var(--gold)}
+header h2{font-size:clamp(15px,2.3vw,23px)}
+@media(max-width:640px){header h2{font-size:clamp(16px,5vw,21px)}.scope{font-size:14px}}
 
-<header class="nav">
-<a class="logo" href="#home">FOUR<span>.</span><small>EMBEDDED</small></a>
-<div class="navright">
-<nav class="links">
-<a href="#why-four">Features</a>
-<a href="#why-four">Why FOUR</a>
-<a href="#how">How it works</a>
-<a href="#pricing">Pricing</a>
-<a href="#faq">FAQ</a>
-<a href="referral/referrals/">Referral portal</a>
-</nav>
-<div class="currency">
-<button id="usd" onclick="setCurrency('USD')">USD $</button>
+.compare .panel{display:flex;flex-direction:column}
+.compare .panel ul{display:grid;grid-template-rows:repeat(6,1fr);flex:1}
+.compare .panel li{align-items:flex-start;padding:15px 0;line-height:1.4;font-size:16px}
+.compare .panel li svg{width:21px;height:21px;margin-top:1px}
+.compare .panel li span{display:block;color:var(--muted);font-size:15px;margin-top:4px}
+.compare .panel:first-child li strong{color:#ffdb95}
+@media(max-width:760px){.compare{grid-template-columns:1fr}.compare .panel ul{display:block}}
+#pricing .buyer{max-width:670px;margin:18px auto}
+#pricing .help,.plan strong{color:var(--gold)}
+.plan .plan-tag{font-size:12px}
+.plan .plan-intro{line-height:1.45}
+.plan ul{padding:0;list-style:none}
+.plan li{position:relative;padding:8px 0 8px 22px;margin:0;border-top:1px solid var(--line)}
+.plan li:before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:bold}
+.plan.best{background:linear-gradient(160deg,#174553,#102942 60%);border-top:4px solid var(--gold)}
+#saving{font-size:14px;font-weight:bold;color:#ffe1a1;margin-top:10px}
+@media(min-width:951px){.pricing{grid-template-columns:1fr 1.1fr 1fr}.pricing h3{min-height:2.3em}}
+nav .login-btn{justify-self:center;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 24px;border-radius:24px;background:linear-gradient(105deg,#e1ab43,#f2c775,#e7b34e);color:#102536;font-weight:800;box-shadow:0 4px 12px #0003}
+nav .login-btn:hover{color:#102536;filter:brightness(1.1)}
+@media(max-width:740px){nav .login-btn{padding:0 15px}}
+</style></head>
+<body id="home">
+<div class="cover"><div class="wrap">
+<nav><a href="#pricing">Packages</a><a href="#features">Features</a>
+<a class="logo" href="#home"><svg viewBox="0 0 42 45" aria-hidden="true"><path fill="currentColor" stroke="none" d="M20 1 0 21h9L20 10zM8 22h10v10H8zm11 0h22L19 44V33h8l5-6H19z"/></svg><span>FOUR<i>.</i><small>EMBEDDED</small></span></a>
+<a href="#faq">FAQ</a><a class="portal login-btn" href="referral/referrals/" aria-label="Login to the FOUR referral portal">Login</a></nav>
+<main>
+<div class="tag">Trading discipline &amp; risk protection · MT5</div>
+<h1>PROP FIRM TRADING<span>MADE EASIER</span></h1>
+<p class="lead">FOUR helps you stay disciplined on every trade<br> and track all your MT5 accounts in one place.</p>
+<div class="compare" id="why-four">
+<article class="panel"><header><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L3 6v5q1 8 9 11 8-3 9-11V6Z M8 12l3 3 6-7"/></svg><b>Trading discipline<br>Problems &amp; solutions</b><h2>Rules over emotion</h2></header><ul>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><div><strong>Closing too early?</strong><span>For the first 2 minutes by default, FOUR blocks its Close and Take Half buttons. A timer shows how long is left.</span></div></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L1 21H23Z M12 9v5m0 3v.2"/></svg><div><strong>How close are you to your loss limits?</strong><span>See daily loss and overall drawdown from peak equity live, with progress bars for both limits.</span></div></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18l8-9 4 4 8-10m-7 0h7v7"/></svg><div><strong>Converting every trade in your head?</strong><span>Choose your display currency with CUR. See amounts in rand (ZAR), US dollars (USD), euros (EUR) or pounds (GBP).</span></div></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><div><strong>Chasing a loss or a quick win?</strong><span>FOUR pauses new entries for 10 minutes by default after a trade closes.</span></div></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 16v-5m5 5V5m5 11V8"/></svg><div><strong>Opening too many positions?</strong><span>FOUR allows one of its own positions at a time and locks new entries at daily profit or loss limits.</span></div></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .1 0 M12 7v6l4 2"/></svg><div><strong>Trading outside your plan?</strong><span>Choose London, New York or Tokyo. Enable the session lock and news filter to restrict entries outside your hours and around major releases.</span></div></li>
+</ul></article><article class="panel"><header><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><b>Multi-account tracking<br>Company Log</b><h2>Many accounts, one view</h2></header><ul>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><div><strong>Which accounts are funded?</strong><span>Label each account as Step 1, Step 2, Funded, Instant, Personal or Demo.</span></div></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v11H4z M7 11V7a5 5 0 0 1 10 0v4 M12 15v3"/></svg><div><strong>Which account performed best?</strong><span>Compare daily, weekly and monthly profit or loss across your saved accounts.</span></div></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L3 6v5q1 8 9 11 8-3 9-11V6Z M8 12l3 3 6-7"/></svg><div><strong>What is your combined equity?</strong><span>Review total balance, equity and floating results together. Company totals exclude demo accounts.</span></div></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L1 21H23Z M12 9v5m0 3v.2"/></svg><div><strong>Which account is near its limit?</strong><span>Check each account’s recorded drawdown and equity floor alongside its peak equity.</span></div></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><div><strong>What changed since yesterday?</strong><span>Browse saved daily snapshots for an account, then return to its latest figures.</span></div></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><div><strong>Which figures are live?</strong><span>The connected account updates live. Company Log shows the last saved figures for other accounts.</span></div></li>
+</ul></article>
+</div>
+<p class="scope">FOUR’s controls apply to its own trades on the connected account. The hold timer restricts the EA buttons. Stop loss and take profit can still close a trade during the hold.</p>
+<div class="strip"><strong>Choose the tools you need</strong>
+<div><a href="#dashboard">Dashboard · Risk limits</a><a href="#growth">Journal · Trade review</a><a href="#bundle">Complete · Multiple accounts</a></div></div>
+<a class="order" href="https://wa.me/27706908553?text=RULES%20%E2%80%94%20Please%20show%20me%20how%20FOUR%20tracks%20multiple%20prop%20firm%20accounts." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16Q-2 3 12 3Q23 3 22 12Q21 20 10 19L3 22Z M7 9h10m-10 4h7"/></svg> DM FOR ORDER <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a>
+<p class="note">Send <b>‘RULES’</b> on WhatsApp for help setting up your trading rules and account tracking.</p>
+</main></div></div>
+<div class="band">MetaTrader 5 &nbsp; · &nbsp; <a href="#how">FOUR Embedded V18.5</a> &nbsp; · &nbsp; No profit promises</div>
+<section id="how"><div class="tag">Inside the EA</div><h2>From trading plan to account review</h2>
+<div class="steps">
+<article><b>01 &nbsp; Before entry</b><h3>Pick your setup</h3>Select Strategy 1 and review your four custom rules. Set your session, lot size, stop loss and take profit, then press Apply.</article>
+<article><b>02 &nbsp; At entry</b><h3>Check the Live panel</h3>You press Buy or Sell. FOUR checks for an active position, news restrictions, cooldowns and risk limits. The setup checklist is a visual guide.</article>
+<article><b>03 &nbsp; After closing</b><h3>Record the outcome</h3>Write down why you won or lost before your next entry. Review your profit target and consistency, then compare accounts in Company Log.</article>
+</div>
+<p>With the session lock on, FOUR attempts to close its own positions when the selected session ends.<br>Three trades a day is a guide. Reaching three alone does not block your next order.</p>
+</section>
+<section id="features">
+<div class="tag">FOUR Embedded V18.5</div>
+<h2>All EA features</h2>
+<p>FOUR supports manual gold trades on MT5 symbols containing <b>XAUUSD</b>.<br>Explore the full EA below. Compare the packages to see what each includes.</p>
+<div class="currency"><button id="showFeatures" type="button" aria-controls="featureList" aria-expanded="false">Show all features</button><a href="#pricing">Compare packages ↓</a></div>
+<div id="featureList">
+<details><summary><span>01</span>Gold trading and order controls</summary>
+<dl>
+<div><dt>Manual MT5 entries</dt><dd>Use Buy or Sell on a broker symbol containing XAUUSD, including variants such as XAUUSDm. You choose the direction.</dd></div>
+<div><dt>Lot size</dt><dd>Adjust volume in steps. Defaults start at 0.02 lots with a 0.01 to 0.15 range and 0.01 steps. FOUR checks the broker’s minimum, maximum and step size.</dd></div>
+<div><dt>One position at a time</dt><dd>FOUR checks for positions and pending orders with its trading ID across the account. On netting accounts it also checks for an existing position on the symbol.</dd></div>
+<div><dt>Duplicate order checks</dt><dd>A shared entry lock helps prevent simultaneous submissions from multiple charts in the same terminal.</dd></div>
+<div><dt>Order feedback</dt><dd>See the reason for a blocked entry. Broker rejection details include the return code and order information in the MT5 log.</dd></div>
+</dl></details>
+<details><summary><span>02</span>Stop loss, take profit and position management</summary>
+<dl>
+<div><dt>Cash-based stops and targets</dt><dd>Enter monetary amounts for SL and TP. FOUR converts them into price levels for your lot size. Both start at R1,000. The stop-loss setting is capped at R1,000.</dd></div>
+<div><dt>Chart previews</dt><dd>Preview levels on M5 and apply SL and TP separately. Changing the lot size requires you to apply the levels again.</dd></div>
+<div><dt>Risk before entry</dt><dd>FOUR estimates the loss at your stop and checks it against both your stop setting and remaining drawdown allowance. It blocks entry if it cannot calculate the risk.</dd></div>
+<div><dt>Break-even button</dt><dd>Request a stop at the entry price plus a buffer in the trade’s favour. The default is 10 points. FOUR checks broker distances and skips changes that would worsen the stop.</dd></div>
+<div><dt>Take half</dt><dd>Close about half the position once the profit threshold is met. The default is R1,000. Both portions must meet broker volume rules.</dd></div>
+<div><dt>Manual close</dt><dd>Close positions managed by FOUR. Its close controls identify positions by trading ID, so other trades can affect equity without being closed by FOUR.</dd></div>
+</dl></details>
+<details><summary><span>03</span>Daily limits and trailing drawdown</summary>
+<dl>
+<div><dt>Daily profit cap</dt><dd>At R5,000 in daily equity gains, FOUR locks new EA entries. Open profit and loss count towards the daily result.</dd></div>
+<div><dt>Daily loss limits</dt><dd>The daily cash cap is R3,000. The percentage limit defaults to 3% of starting equity. The smaller available allowance applies when the conversion rate is available.</dd></div>
+<div><dt>Trailing maximum loss</dt><dd>The equity floor rises with peak equity. The default floor is 5% below the recorded high.</dd></div>
+<div><dt>Live risk display</dt><dd>See starting equity, peak equity, current floors, loss used and progress bars for the daily and maximum limits.</dd></div>
+<div><dt>Risk lock</dt><dd>A breach blocks new EA entries and triggers attempts to close FOUR positions. The lock reason is saved for the trading day and checked again after a restart.</dd></div>
+<div><dt>Daily reset</dt><dd>The reset hour defaults to 22:00 GMT. Daily tracking uses the trading-day baseline while the trailing peak is tracked separately.</dd></div>
+</dl></details>
+<details><summary><span>04</span>Trading sessions and discipline</summary>
+<dl>
+<div><dt>Three session choices</dt><dd>Choose London or New York from 08:00 to 17:00, or Tokyo from 09:00 to 18:00. Each uses its own local time. London and New York adjust for daylight saving.</dd></div>
+<div><dt>Session clock</dt><dd>See the selected session, opening countdown and current status. FOUR remembers the selected session.</dd></div>
+<div><dt>Time lock</dt><dd>When enabled, FOUR blocks early and weekend entries. At the session close it blocks new entries and attempts to close its own positions.</dd></div>
+<div><dt>Minimum hold</dt><dd>The default two-minute hold restricts the EA’s manual Close and Take Half buttons. A countdown shows the remaining wait.</dd></div>
+<div><dt>Cooldown</dt><dd>After a trade closes, the default wait before another EA entry is 10 minutes. The panel shows the time left and prompts you to select your setup again.</dd></div>
+<div><dt>Daily trade guide</dt><dd>The panel counts today’s trades and warns at the guide, set to three by default. This reminder alone does not block a fourth order.</dd></div>
+</dl></details>
+<details><summary><span>05</span>Economic news protection</summary>
+<dl>
+<div><dt>High-impact calendar</dt><dd>FOUR reads the weekly Forex Factory calendar feed. The news filter needs working MT5 web access to the feed.</dd></div>
+<div><dt>Currency filters</dt><dd>Choose which events to monitor across USD, EUR, GBP, JPY, ZAR, CHF, CAD, AUD, NZD and CNY.</dd></div>
+<div><dt>Entry blackout</dt><dd>The default block starts eight minutes before a relevant release and ends eight minutes after it. Qualifying all-day events can block entries for the day.</dd></div>
+<div><dt>News display</dt><dd>Review upcoming releases, change the news display time zone and refresh the calendar manually. The news time zone is separate from trading sessions.</dd></div>
+<div><dt>Feed health</dt><dd>The panel distinguishes live updates from cached data. The engine saves calendar data, backs off after rate limits and blocks entries when enabled news protection cannot verify the feed or its last success is over 24 hours old.</dd></div>
+</dl></details>
+<details><summary><span>06</span>Strategy checklist and market indicators</summary>
+<dl>
+<div><dt>Custom strategy</dt><dd>Select Strategy 1, write four rules and tick them off manually. Running and idle indicators show the setup state.</dd></div>
+<div><dt>Save and lock</dt><dd>Save the checklist for later sessions. Rule editing locks while a position is open. Unticked checklist items are visual reminders.</dd></div>
+<div><dt>Multi-timeframe direction</dt><dd>Compare market direction on the five-minute, one-hour and four-hour charts.</dd></div>
+<div><dt>Candle countdowns</dt><dd>See the time remaining on M5, H1 and H4 candles without changing charts.</dd></div>
+<div><dt>Stochastic readings</dt><dd>Review closed-candle crossovers and Buy, Sell or Wait indications. The default settings are H1 with 5, 3, 3. You still place entries manually.</dd></div>
+</dl></details>
+<details><summary><span>07</span>Trade journal and performance</summary>
+<dl>
+<div><dt>Required comments</dt><dd>Click a trade to write or edit a note. A pending required comment on a closed trade pauses new EA entries until you save it.</dd></div>
+<div><dt>Today’s trades</dt><dd>Scroll through live and closed trades with symbol, direction, lot size, profit or loss, duration, close time, SL, TP and setup labels.</dd></div>
+<div><dt>Position history</dt><dd>The journal groups partial exits by position and accounts for commissions and swap in the recorded result.</dd></div>
+<div><dt>Daily and overall statistics</dt><dd>Compare open positions, total trades, wins, losses, win rates and net performance. Negative financial results appear in red.</dd></div>
+<div><dt>Period totals</dt><dd>Review daily, weekly and monthly profit or loss across the account alongside live position feedback.</dd></div>
+<div><dt>Calendar and trade history</dt><dd>Browse colour-coded trading days. Open a date in All Trades to inspect individual results, trade count and win rate.</dd></div>
+</dl></details>
+<details><summary><span>08</span>Targets, safety and consistency</summary>
+<dl>
+<div><dt>Profit target</dt><dd>Track progress against a target based on starting balance. The default is 5%.</dd></div>
+<div><dt>Safety buffer</dt><dd>The default buffer is 3%. The panel shows estimated profit above the buffer once reached. This figure does not confirm payout eligibility.</dd></div>
+<div><dt>Qualifying days</dt><dd>Track qualifying green days, red days and the strongest day alongside a five-day progress display.</dd></div>
+<div><dt>Consistency check</dt><dd>Compare the best day with total qualifying positive results. The default check requires a share of 20% or less, at least three green days and at least as many green days as red days.</dd></div>
+</dl></details>
+<details><summary><span>09</span>Account and currency tools</summary>
+<dl>
+<div><dt>Live account summary</dt><dd>Monitor balance, equity, floating profit or loss and the number of FOUR positions. Check Account displays the account figures and currency conversion information.</dd></div>
+<div><dt>Base and display controls</dt><dd>Match BASE to the MT5 account and use CUR to display amounts in rand, US dollars, euros or pounds. The Live panel and Journal share the selection.</dd></div>
+<div><dt>Exchange rates</dt><dd>FOUR looks for broker conversion quotes, including inverse rates. It flags estimated display rates and checks for currency mismatches before entry.</dd></div>
+<div><dt>Rate protection</dt><dd>Risk checks normally require verified conversion data. Manual fallback for risk is a separate opt-in setting.</dd></div>
+</dl></details>
+<details><summary><span>10</span>Company Log and account history</summary>
+<dl>
+<div><dt>Local account records</dt><dd>Save snapshots of connected MT5 accounts in a ledger group. Identify accounts by login and broker server. Saved accounts show their last recorded figures.</dd></div>
+<div><dt>Account profiles</dt><dd>Classify accounts as Personal, Step 1, Step 2, Funded, Instant or Demo. Demo accounts are separated from company totals.</dd></div>
+<div><dt>Company overview</dt><dd>Compare combined balance, equity, floating results, net funding, open positions and daily, weekly, monthly and historical results.</dd></div>
+<div><dt>Individual accounts</dt><dd>Inspect deposits, withdrawals, drawdown, peak-based floor, open and closed counts, wins, losses and win rate.</dd></div>
+<div><dt>Company risk reporting</dt><dd>Review the 3% company daily loss and 5% trailing maximum loss reports, including missing conversion data and estimated figures. These reports do not operate the individual account locks.</dd></div>
+<div><dt>Archive and management</dt><dd>Refresh the list, browse saved days, return to the latest snapshot, change account types and remove or restore records.</dd></div>
+</dl></details>
+<details><summary><span>11</span>Images, reminders and personalisation</summary>
+<dl>
+<div><dt>Setup images</dt><dd>Browse saved reference images, assign them to slots A and B and refresh the pictures alongside your checklist.</dd></div>
+<div><dt>Structure guide and screenshots</dt><dd>Open the structure guide or capture a 1280 × 720 PNG of the chart for review.</dd></div>
+<div><dt>Messages and quotes</dt><dd>Save personal reminders, view rotating trading quotes and read live status messages about open trades, cooldowns and blocked actions.</dd></div>
+<div><dt>Text controls</dt><dd>Adjust message font, size, colour and flashing. Wrapped text keeps longer reminders readable.</dd></div>
+<div><dt>Five panel themes</dt><dd>Choose FOUR Signature, White, Grey, Blue or Red. Set the chart background independently from ten colours.</dd></div>
+<div><dt>Panel visibility</dt><dd>Show or hide the Journal, Trades Logs and Company Log to focus on the tools you need.</dd></div>
+</dl></details>
+</div><p>Defaults shown are for V18.5. Keep MT5 connected and monitor the account. Broker execution and price gaps can affect actual losses and whether orders close.</p>
+</section>
+<section id="pricing"><div class="tag">Once-off payments</div><h2>Choose your package</h2><p class="buyer">All three packages are for MT5 gold traders. For trading controls and multi-account reporting together, choose the Complete Bundle.</p><div class="currency"><button id="usd" onclick="setCurrency('USD')">USD $</button>
 <button id="zar" class="active" onclick="setCurrency('ZAR')">ZAR R</button>
 </div>
-<a class="btn dark" href="https://wa.me/27706908553" target="_blank" rel="noopener">Contact</a>
-</div>
-</header>
-
-<main id="home">
-
-<section class="hero">
-<div class="wrap">
-<div class="hero-inner">
-
-<div class="hero-copy">
-<div class="eyebrow">YOUR MT5 TRADING DISCIPLINE PARTNER</div>
-<h1>Trade with a plan.<br><span>Let FOUR enforce your rules.</span></h1>
-<p>The FOUR Expert Advisor runs inside MetaTrader 5 and applies the trading limits you configure — helping stop new trades when your rules say it is time to pause or stop.</p>
-<div class="hero-note hero-distinction">Important: The website is for product information and account access. Trading restrictions are applied by the FOUR EA inside MT5 when it is running and configured correctly.</div>
-<div class="actions">
-<a class="btn gold" href="#pricing">View packages</a>
-<a class="btn outline" href="#why-four">Explore FOUR</a>
-<a class="btn outline" href="referral/referrals/">Customer / Recruiter Login</a>
-</div>
-<div class="hero-note">MT5-focused tools · Once-off packages · No profit promises</div>
-</div>
-
-<aside class="did-you-know">
-<div class="kicker">DID YOU KNOW?</div>
-<h2>FOUR is building more opportunities for traders.</h2>
-<ul>
-<li><strong>Trading stations:</strong> FOUR aims to help traders set up their own dedicated trading stations, including workspace planning, technology and MT5 setup.</li>
-<li><strong>FOUR Trading Room:</strong> FOUR is developing its own trading room for selected traders.</li>
-<li><strong>Portfolio opportunities:</strong> Eligible traders may be considered for allocated capital to manage designated portfolios under agreed risk limits.</li>
-<li><strong>Risk-first process:</strong> Participation may include applications, evaluations, drawdown limits, monitoring and performance reviews.</li>
-</ul>
-<p class="small-note">These initiatives are subject to launch, availability, eligibility and separate written terms. Capital allocation is discretionary and not guaranteed. Trading involves risk; no profits or income are promised.</p>
-</aside>
-
-</div>
-</div>
-</section>
-
-<section class="section alt" id="why-four">
-<div class="wrap">
-<div class="kicker">THE FOUR EMBEDDED DIFFERENCE</div>
-<h2>More than a trading dashboard.<br>A structure for better decisions.</h2>
-<p class="intro">Trading problems are often not caused by a lack of strategies. They happen when rules are abandoned under pressure. FOUR brings your limits, trading routine and review process into one MT5-focused workspace.</p>
-
-<div class="features">
-<article class="feature"><div class="num">01 · OVERTRADING</div><h3>FOUR blocks extra trades</h3><p>The EA can block another entry while a position is still active, according to the one-trade-at-a-time rule.</p></article>
-<article class="feature"><div class="num">02 · OVERSIZING</div><h3>Defined risk</h3><p>Set your monetary risk and use risk tools to help keep position size within your chosen limits.</p></article>
-<article class="feature"><div class="num">03 · REVENGE TRADING</div><h3>Cooldown periods</h3><p>Build in a pause after a win or loss instead of immediately jumping into another trade.</p></article>
-<article class="feature"><div class="num">04 · DAILY LIMITS</div><h3>FOUR stops new trades</h3><p>When a configured daily profit or loss limit is reached, the EA locks further trading according to its settings.</p></article>
-<article class="feature"><div class="num">05 · TIME DISCIPLINE</div><h3>Session controls</h3><p>Define the hours you want to trade and restrict trading outside your chosen session.</p></article>
-<article class="feature"><div class="num">06 · CURRENCY CLARITY</div><h3>Understand your numbers</h3><p>View key trading figures in a selected display currency, subject to supported conversion settings.</p></article>
-</div>
-
-<div style="margin-top:42px">
-<div class="kicker">A MORE COMPLETE TRADING WORKSPACE</div>
-<h2>Tools for planning, protection and review.</h2>
-<div class="features">
-<article class="feature"><div class="num">ACCOUNT & RISK</div><h3>Account monitoring</h3><p>Balance and equity visibility, drawdown monitoring and configurable account-loss protection.</p></article>
-<article class="feature"><div class="num">ACCOUNT & RISK</div><h3>Protection continuity</h3><p>Protection settings designed to persist across restarts and separate account, server, symbol and magic-number contexts.</p></article>
-<article class="feature"><div class="num">ACCOUNT & RISK</div><h3>External trade awareness</h3><p>Monitor positions opened outside the EA and apply the configured account rules where supported.</p></article>
-<article class="feature"><div class="num">EXECUTION</div><h3>Manual trading workflow</h3><p>Keep manual trade decisions alongside rule checks and position monitoring.</p></article>
-<article class="feature"><div class="num">EXECUTION</div><h3>Two guided setups</h3><p>Structure trade planning around Breakout and Fail Breakout setups.</p></article>
-<article class="feature"><div class="num">EXECUTION</div><h3>Trade management checks</h3><p>Use stop-loss, take-profit and break-even management rules where available in your EA version.</p></article>
-<article class="feature"><div class="num">JOURNAL</div><h3>Trade history</h3><p>Review recorded trades, trade notes and daily, weekly or monthly performance summaries.</p></article>
-<article class="feature"><div class="num">JOURNAL</div><h3>Performance review</h3><p>Track results, green days and journal statistics to make your review more consistent.</p></article>
-<article class="feature"><div class="num">JOURNAL</div><h3>Export and evidence</h3><p>Keep supporting trade records, screenshots and exportable journal data where supported.</p></article>
-<article class="feature"><div class="num">PROP FIRM</div><h3>Payout-cycle tracking</h3><p>Support qualifying-day and consistency tracking using configured payout-cycle rules.</p></article>
-<article class="feature"><div class="num">PROP FIRM</div><h3>Drawdown awareness</h3><p>Display available drawdown against configured firm limits, including equity-based rules where supported.</p></article>
-<article class="feature"><div class="num">WORKSPACE</div><h3>Trading information</h3><p>Bring alerts, reminders, notes, setup references and relevant market-awareness tools into your workflow.</p></article>
-</div>
-</div>
-
-<div class="contact" style="margin-top:34px">
-<div>
-<div class="kicker">TRADE WITH A PLAN</div>
-<h2>Build discipline into your trading routine.</h2>
-<p>Choose the package that matches the tools you need, then contact FOUR to confirm compatibility and included features.</p>
-</div>
-<a class="btn gold" href="#pricing">Compare packages</a>
-</div>
-<p class="pricing-note">Important: Features depend on the selected package, EA version, configuration, broker and platform environment. Confirm the exact feature set before purchase. FOUR is a trading discipline and risk-management tool; it does not guarantee profits or prevent all losses.</p>
-</div>
-</section>
-
-<section class="section alt" id="how">
-<div class="wrap">
-<div class="kicker">HOW IT WORKS</div>
-<h2>Three straightforward steps.</h2>
-<p class="intro">A simple routine to keep your trading rules visible and consistent.</p>
-<div class="steps">
-<div class="step"><b>1. Set your rules</b><p>Choose your limits, risk settings and trading conditions before the session.</p></div>
-<div class="step"><b>2. Trade your setup</b><p>Follow your selected strategy and use the controls available in your EA package.</p></div>
-<div class="step"><b>3. FOUR applies the stop rules</b><p>When a configured limit or cooldown condition is triggered, the EA restricts further trading as configured. Review your journal before trading again.</p></div>
-</div>
-</div>
-</section>
-
-<section class="section" id="pricing">
-<div class="wrap">
-<div class="kicker">FOUR EMBEDDED PACKAGES</div>
-<h2>Choose the level of structure you need.</h2>
-<p class="intro">Start with essential trading protection, add your journal and strategy tools, or get the complete FOUR workspace in one package.</p>
-
 <div class="pricing">
 
-<article class="plan">
-<div class="plan-tag">STARTER PROTECTION</div>
+<article id="dashboard" class="plan">
+<div class="plan-tag">Trading discipline</div>
 <h3>FOUR Dashboard</h3>
-<p class="plan-intro">For traders who want their key limits and trading rules in one place.</p>
-<div class="price priceval" data-zar="1500" data-usd="81">R1,500</div>
+<p class="plan-intro">Choose this if you struggle to stop after a loss or want clear limits on your active MT5 account.</p>
+<div class="price priceval" data-package="dashboard">R1,500</div>
 <div class="once">Once-off payment</div>
 <ul>
-<li>MT5 trading dashboard</li>
-<li>Balance and equity monitoring</li>
-<li>Configured daily profit and loss limits</li>
-<li>One-trade-at-a-time controls</li>
-<li>Cooldown controls after wins or losses</li>
-<li>Risk management tools</li>
-<li>Currency display controls</li>
+<li><strong>Daily profit and loss locks</strong> to stop new FOUR entries</li>
+<li>Live daily loss and trailing drawdown bars</li>
+<li>10-minute cooldown after a trade closes by default</li>
+<li>2-minute hold on Close and Take Half by default</li>
+<li>One FOUR position at a time</li>
+<li>Cash-based stop loss and take profit</li>
+<li>Display amounts in ZAR, USD, EUR or GBP</li>
 </ul>
 <button class="btn dark" onclick="payFor('dashboard')">Choose Dashboard</button>
 </article>
 
-<article class="plan best">
-<div class="plan-label">MOST VALUE</div>
-<div class="plan-tag">COMPLETE TRADING WORKSPACE</div>
+<article id="bundle" class="plan best">
+
+<div class="plan-tag">Recommended for prop traders</div>
 <h3>FOUR Complete Bundle</h3>
-<p class="plan-intro">The full combination of trading discipline, account monitoring and performance review tools.</p>
-<div class="price priceval" data-zar="4999" data-usd="270">R4,999</div>
+<p class="plan-intro">Manage risk on your active account and compare your challenges and funded accounts in one Company Log.</p>
+<div class="price priceval" data-package="bundle">R4,999</div>
 <div class="once">Once-off payment</div>
+<p id="saving" aria-live="polite">Save R100 compared with buying both separately.</p>
 <ul>
-<li>Everything in FOUR Dashboard</li>
-<li>Trading journal and trade history</li>
-<li>Daily, weekly and monthly reviews</li>
-<li>Breakout and Fail Breakout setups</li>
-<li>Signal format tools</li>
-<li>Risk calculator</li>
-<li>Account and drawdown monitoring</li>
-<li>Trading reminders and information tools</li>
+<li><strong>FOUR Dashboard and Journal + Signals</strong> in one package</li>
+<li>Account profiles for Step 1, Step 2 and funded accounts</li>
+<li>Combined balances, equity and floating P/L</li>
+<li>Drawdown and saved daily results by account</li>
+<li>Profit targets, qualifying days and consistency checks</li>
+<li>Session locks and high-impact news restrictions</li>
 <li>Updates and support subject to terms</li>
 </ul>
 <button class="btn" onclick="payFor('bundle')">Choose Complete Bundle</button>
 </article>
 
-<article class="plan">
-<div class="plan-tag">JOURNAL & STRATEGY TOOLS</div>
+<article id="growth" class="plan">
+<div class="plan-tag">Strategy and trade review</div>
 <h3>Journal + Signals</h3>
-<p class="plan-intro">For traders who want a clearer way to record, review and organise their trading.</p>
-<div class="price priceval" data-zar="3599" data-usd="195">R3,599</div>
+<p class="plan-intro">Choose this if you want to check your setup before entry and learn which trades worked afterwards.</p>
+<div class="price priceval" data-package="growth">R3,599</div>
 <div class="once">Once-off payment</div>
 <ul>
-<li>Trading journal and trade history</li>
-<li>Daily, weekly and monthly reviews</li>
-<li>Breakout and Fail Breakout strategy tools</li>
-<li>Signal format tools</li>
-<li>Risk calculator</li>
-<li>News and reminder interface</li>
-<li>Trade notes and review tools</li>
+<li><strong>Trade journal with notes</strong> and a daily results calendar</li>
+<li>Win rate and daily, weekly and monthly P/L</li>
+<li>Four editable checklist rules and setup images</li>
+<li>M5, H1 and H4 market direction and candle timers</li>
+<li>Stochastic Buy, Sell and Wait signals for manual decisions</li>
+<li>Cash risk and stop-loss calculations</li>
+<li>Economic news and trading reminders</li>
 </ul>
 <button class="btn dark" onclick="payFor('growth')">Choose Journal + Signals</button>
 </article>
 
 </div>
-
-<p class="pricing-note">Prices are once-off display prices in ZAR and USD. USD and ZAR prices are fixed package prices, not live currency conversions. Package features depend on the selected EA version, configuration, broker and platform environment. Confirm the exact package contents before purchase.</p>
-</div>
+<p class="buyer">Only the connected account updates live. Company Log compares saved figures for other accounts.</p>
+<a class="help" href="https://wa.me/27706908553?text=Please%20help%20me%20choose%20a%20FOUR%20package%20for%20my%20MT5%20accounts." target="_blank" rel="noopener">Need help choosing? Ask FOUR on WhatsApp ↗</a>
 </section>
-
-<section class="section alt" id="faq">
-<div class="wrap">
-<div class="kicker">GOOD TO KNOW</div>
-<h2>Frequently asked questions.</h2>
-<div class="faq">
+<section id="faq"><div class="tag">Before you buy</div><h2>Common questions</h2>
+<details><summary>Will FOUR keep me within my prop firm’s rules?</summary><p>FOUR checks its configured limits. Your firm may calculate daily losses, trailing drawdown or reset times differently. V18.5 uses fixed daily cash caps of R3,000 loss and R5,000 profit. Compare these with your challenge terms and check that your firm permits EAs. FOUR cannot guarantee compliance or a pass.</p></details>
+<details><summary>Can I manage several accounts from one screen?</summary><p>Company Log brings saved account figures together for comparison. Only the connected account updates live in that terminal. To run trading controls on another account, FOUR must be running on that account. Company Log does not copy orders or close positions across saved accounts.</p></details>
 <details><summary>Does FOUR guarantee profits?</summary><p>No. FOUR is a trading discipline and risk-management tool. It does not guarantee profits or prevent every loss.</p></details>
-<details><summary>What platform is FOUR designed for?</summary><p>FOUR is designed for MetaTrader 5 (MT5). Confirm your broker, account type and terminal compatibility before purchasing.</p></details>
+<details><summary>Which symbols can FOUR trade?</summary><p>V18.5 opens trades in MetaTrader 5 only on symbols containing XAUUSD, such as XAUUSDm. Confirm your broker, account type and terminal compatibility before purchasing.</p></details>
 <details><summary>Does the website show live trades or signals?</summary><p>No. Any examples or demonstrations are illustrative. Live data services require separate integrations.</p></details>
 <details><summary>How do I purchase?</summary><p>Select a package above to view the available payment instructions, or contact FOUR on WhatsApp.</p></details>
 <details><summary>What happens if MT5 disconnects?</summary><p>EA protection depends on the terminal, broker execution and the EA's actual implementation. Do not rely on it as a substitute for monitoring your account.</p></details>
-<details><summary>Can I change from ZAR to USD?</summary><p>Yes. Use the currency selector at the top of the page to switch between the displayed ZAR and USD package prices.</p></details>
+<details><summary>Can I change from ZAR to USD?</summary><p>Yes. Use the currency selector above the packages to switch between the displayed ZAR and USD package prices.</p></details>
 <details><summary>Does FOUR work with every broker?</summary><p>Broker conditions and account types can differ. Contact FOUR before purchasing to confirm compatibility with your MT5 environment.</p></details>
-</div>
-</div>
-</section>
 
-<section class="section">
-<div class="wrap">
-<div class="contact">
-<div>
-<div class="kicker">READY TO GET STARTED?</div>
-<h2>Make discipline part of your plan.</h2>
-<p>Contact FOUR for package information, compatibility and support.</p>
-</div>
-<a class="btn gold" href="https://wa.me/27706908553" target="_blank" rel="noopener">WhatsApp FOUR · 070 690 8553</a>
-</div>
-</div>
-</section>
-
-</main>
-
-<footer>
+<details><summary>What is FOUR planning for traders?</summary><ul>
+<li><strong>Trading stations:</strong> FOUR aims to help traders set up their own dedicated trading stations, including workspace planning, technology and MT5 setup.</li>
+<li><strong>FOUR Trading Room:</strong> FOUR is developing its own trading room for selected traders.</li>
+<li><strong>Portfolio opportunities:</strong> Eligible traders may be considered for allocated capital to manage designated portfolios under agreed risk limits.</li>
+<li><strong>Risk-first process:</strong> Participation may include applications, evaluations, drawdown limits, monitoring and performance reviews.</li>
+</ul>
+<p class="small-note">These initiatives are subject to launch, availability, eligibility and separate written terms. Capital allocation is discretionary and not guaranteed. Trading involves risk. No profits or income are promised.</p>
+</details></section>
+<footer><a class="portal" href="referral/referrals/">Customer / Recruiter Login</a> · <a href="#home">Back to top ↑</a><br><br>
 <b>FOUR — EMBEDDED</b><br>
 WhatsApp: +27 70 690 8553 &nbsp;|&nbsp; fourembedded@gmail.com
 <br><br>
@@ -387,7 +347,7 @@ Trading involves substantial risk. FOUR does not guarantee profits or prevent al
 <b>Bank transfer — South Africa</b><br>
 Bank: Capitec Bank<br>
 Account name: FOUR EMBEDDED (SIZWE M)<br>
-Account number: ADD YOUR ACCOUNT NUMBER HERE<br>
+<a id="bankLink" target="_blank" rel="noopener" href="https://wa.me/27706908553">Request account details on WhatsApp ↗</a><br>
 Branch code: 470010<br>
 SWIFT/BIC: CABLZAJJ<br>
 Reference: <span id="reference">FOUR-BUNDLE</span><br>
@@ -406,6 +366,20 @@ Amount: <b id="amount">R4,999</b>
 </div>
 
 <script>
+const featureRows = Array.from(document.querySelectorAll('#featureList details'));
+const featureButton = document.getElementById('showFeatures');
+function updateFeatures(){
+ const allOpen = featureRows.every(row=>row.open);
+ featureButton.textContent = allOpen ? 'Collapse all features' : 'Show all features';
+ featureButton.setAttribute('aria-expanded', String(allOpen));
+}
+featureRows.forEach(row=>row.addEventListener('toggle',updateFeatures));
+featureButton.addEventListener('click',()=>{
+ const open = !featureRows.every(row=>row.open);
+ featureRows.forEach(row=>row.open=open);
+ updateFeatures();
+});
+
 const products = {
  dashboard:{
   name:'FOUR Dashboard — Starter Protection',
@@ -430,6 +404,7 @@ const products = {
  }
 };
 
+// Edit prices and PayPal links in products above.
 let currency='ZAR';
 let selected='bundle';
 
@@ -441,9 +416,12 @@ function fmt(n,c=currency){
 
 function setCurrency(c){
  currency=c;
+ const key=c.toLowerCase();
+ const saving=products.dashboard[key]+products.growth[key]-products.bundle[key];
+ document.getElementById('saving').textContent=saving>0?'Save '+fmt(saving,c)+' compared with buying both separately.':'';
 
  document.querySelectorAll('.priceval').forEach(el=>{
-  el.textContent=fmt(el.dataset[c.toLowerCase()],c);
+  el.textContent=fmt(products[el.dataset.package][c.toLowerCase()],c);
  });
 
  document.getElementById('usd').classList.toggle('active',c==='USD');
@@ -468,9 +446,13 @@ function updatePaymentDetails(){
 
 function payFor(key){
  selected=key;
+ document.getElementById('bankLink').href='https://wa.me/27706908553?text='+encodeURIComponent('Please confirm EFT details for '+products[key].name+' '+products[key].ref);
  updatePaymentDetails();
 
  document.getElementById('modal').classList.add('show');
+ window.previousButton=document.activeElement;
+ document.querySelectorAll('body > :not(.modal):not(script)').forEach(el=>el.inert=true);
+ document.getElementById('tabCard').focus();
  document.body.style.overflow='hidden';
 
  showTab('card');
@@ -489,7 +471,7 @@ function showTab(t){
 
 function closeModal(){
  document.getElementById('modal').classList.remove('show');
- document.body.style.overflow='';
+ document.body.style.overflow=''; document.querySelectorAll('[inert]').forEach(el=>el.inert=false); window.previousButton?.focus();
 }
 
 document.getElementById('modal').addEventListener('click',e=>{
@@ -500,13 +482,14 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape') closeModal();
 });
 
+setCurrency(currency);
 // Preserve referral attribution when visitors land on the main FOUR website first.
 (function(){
  try{
   const code=new URLSearchParams(window.location.search).get('ref');
 
   if(code && /^[A-Za-z0-9_-]{3,40}$/.test(code)){
-   localStorage.setItem('four_referral_code',code);
+   document.querySelectorAll('.portal').forEach(a=>a.href='referral/referrals/?ref='+encodeURIComponent(code)); localStorage.setItem('four_referral_code',code);
   }
  }catch(e){
   // Storage may be disabled; signup can still work without attribution.
