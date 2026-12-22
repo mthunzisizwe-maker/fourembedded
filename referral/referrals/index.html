@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="style.css">
 
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="../../config.js"></script>
+
   <script defer src="app.js"></script>
 </head>
 
@@ -28,7 +28,8 @@
       <p class="muted">Trading discipline. Growth. Rewards.</p>
     </div>
 
-    <div class="top-actions">
+    <a class="button outline" href="../../">Back to FOUR</a>
+    <div class="top-actions" id="accountActions" hidden>
       <span id="welcome" class="muted"></span>
       <span id="role" class="pill"></span>
       <span id="accountBadge" class="pill">MEMBER</span>
@@ -177,7 +178,7 @@
           <h2>Welcome to FOUR</h2>
 
           <p>
-            Your customer account is active on the
+            Your customer account is registered on the
             FOUR — EMBEDDED platform.
           </p>
 
@@ -191,6 +192,15 @@
             <b id="customerJoined">—</b>
           </div>
 
+          <div class="panel" id="customerInvite" hidden>
+            <h3>Your referral link</h3>
+            <b id="customerCode" class="code-display"></b>
+            <label>Share this link<input id="customerLink" readonly></label>
+            <div class="button-row"><button type="button" id="customerCopy">Copy link</button>
+            <a class="button gold" id="customerShare" target="_blank" rel="noopener">WhatsApp</a></div>
+            <p id="customerCopyMsg" role="status"></p>
+            <p>Commission requires approval as a recruiter.</p>
+          </div>
           <p class="muted">
             Contact administration if you need help with your account.
           </p>
