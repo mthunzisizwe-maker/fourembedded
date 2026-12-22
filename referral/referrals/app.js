@@ -4,7 +4,11 @@
    Admin, recruiter and customer management
    ========================================================= */
 
-const cfg = window.FOUR_CONFIG || {};
+// Browser settings. Use only a publishable key here.
+const cfg = window.FOUR_CONFIG || {
+  SUPABASE_URL: "https://pcxxzjtyejsmnuhsuhmj.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_pt4HHgp5_QdHCl06JGooDw_IMqj83uE"
+};
 const url = cfg.SUPABASE_URL;
 const key = cfg.SUPABASE_ANON_KEY;
 
@@ -18,7 +22,7 @@ let recruiters = [];
 let sales = [];
 
 const SITE_URL =
-  "https://mthunzisizwe-maker.github.io/fourembedded/referral/referrals/";
+  new URL("./", window.location.href).href;
 
 const referralLink = code =>
   SITE_URL + "?ref=" + encodeURIComponent(code || "");
@@ -62,11 +66,15 @@ function stat(name, value) {
 }
 
 function showLogin() {
+  $("accountActions").hidden = true;
+  $("password").value = "";
+  $("customerInvite").hidden = true;
   $("login").hidden = false;
   $("app").hidden = true;
 }
 
 function showApplication() {
+  $("accountActions").hidden = false;
   $("login").hidden = true;
   $("app").hidden = false;
 }
@@ -106,10 +114,11 @@ async function getUniqueReferralCode() {
 async function start() {
   $("year").textContent = new Date().getFullYear();
 
-  const incomingRef = new URLSearchParams(location.search).get("ref");
+  let incomingRef = new URLSearchParams(location.search).get("ref");
+  try { incomingRef ||= localStorage.getItem("four_referral_code"); } catch {}
 
   if (incomingRef && /^[A-Za-z0-9_-]{3,40}$/.test(incomingRef)) {
-    localStorage.setItem("four_referral_code", incomingRef);
+    try { localStorage.setItem("four_referral_code", incomingRef); } catch {}
 
     const referralInput = $("signupReferralCode");
     if (referralInput) {
@@ -120,7 +129,7 @@ async function start() {
   if (!url || !key || url.includes("YOUR-PROJECT")) {
     msg(
       "loginMsg",
-      "Your Supabase configuration is missing. Please check config.js.",
+      "Your Supabase configuration is missing. Please check the settings at the top of app.js.",
       true
     );
     return;
@@ -175,6 +184,12 @@ async function loadAccount(account) {
   }
 
   profile = data;
+  if (profile.is_active === false) {
+    showLogin();
+    msg("loginMsg","Account suspended. Please contact FOUR.",true);
+    await sb.auth.signOut();
+    return;
+  }
 
   showApplication();
 
@@ -200,6 +215,13 @@ async function loadAccount(account) {
   }
 
   if (profile.role === "customer") {
+    $("customerInvite").hidden = !profile.referral_code;
+    if (profile.referral_code) {
+      const link = referralLink(profile.referral_code);
+      $("customerCode").textContent = profile.referral_code;
+      $("customerLink").value = link;
+      $("customerShare").href = "https://wa.me/?text=" + encodeURIComponent("Join FOUR Embedded: " + link);
+    }
     $("customerEmail").textContent = account.email || profile.email || "";
     $("customerJoined").textContent =
       "Member since: " + day(profile.created_at);
@@ -581,6 +603,7 @@ async function recruiterLoad() {
     const result = await sb
       .from("purchases")
       .select("*")
+      .eq("recruiter_id", user.id)
       .in("customer_id", customers.map(customer => customer.id));
 
     if (result.error) {
@@ -681,17 +704,7 @@ $("signupForm").addEventListener("submit", async event => {
 
   msg("signupMsg", "Creating your account...");
 
-  // Read the manually entered code, if the input exists.
-  const typedCode = $("signupReferralCode")
-    ? $("signupReferralCode").value.trim()
-    : "";
-
-  // Read the code captured from a recruiter's referral link.
-  const savedCode =
-    localStorage.getItem("four_referral_code") || "";
-
-  // Manual entry takes priority over the saved link code.
-  const referralCode = typedCode || savedCode || null;
+  const referralCode = $("signupReferralCode").value.trim() || null;
 
   if (
     referralCode &&
@@ -719,7 +732,7 @@ $("signupForm").addEventListener("submit", async event => {
   }
 
   // Clear the old referral code only after successful signup.
-  localStorage.removeItem("four_referral_code");
+  try { localStorage.removeItem("four_referral_code"); } catch {}
 
   $("signupForm").reset();
 
@@ -845,7 +858,7 @@ async function promoteCustomer(customerId) {
   }
 
   try {
-    const code = await getUniqueReferralCode();
+    const code = customer.referral_code || await getUniqueReferralCode();
 
     const { error } = await sb
       .from("profiles")
@@ -860,7 +873,7 @@ async function promoteCustomer(customerId) {
 
     if (error) throw error;
 
-    alert("Customer promoted successfully. New referral code: " + code);
+    alert("Customer promoted successfully. Referral code: " + code);
 
     await adminLoad();
 
@@ -1237,6 +1250,15 @@ $("csv").addEventListener("click", () => {
    RUN
    ========================================================= */
 
+$("customerCopy").addEventListener("click",async () => {
+  try {
+    await navigator.clipboard.writeText($("customerLink").value);
+    msg("customerCopyMsg","Link copied.");
+  } catch {
+    $("customerLink").select();
+    msg("customerCopyMsg","Select Copy on your device or press Ctrl+C.");
+  }
+});
 start().catch(error => {
   console.error("FOUR Referral Portal:", error);
   msg("loginMsg", error.message || "The portal could not start.", true);
